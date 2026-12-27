@@ -8,18 +8,5 @@
   "background_color": "#0c0816",
   "theme_color": "#0c0816",
   "orientation": "portrait",
-  "icons": [
-    {
-      "src": "./1798282000129.jpg",
-      "sizes": "192x192",
-      "type": "image/jpeg",
-      "purpose": "any"
-    },
-    {
-      "src": "./1798282000129.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
-    }
-  ]
+  "icons": []
 }
