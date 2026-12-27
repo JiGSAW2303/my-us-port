@@ -1233,6 +1233,64 @@
     loadDashboard(false);
     setInterval(updateMarketCountdown, 30000);
   });
+  <script>
+(function () {
+  function makePngIcon(size) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, size, size);
+    grad.addColorStop(0, '#2b1358');
+    grad.addColorStop(1, '#0c0816');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = Math.max(6, size * 0.06);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(size * 0.2, size * 0.68);
+    ctx.lineTo(size * 0.42, size * 0.46);
+    ctx.lineTo(size * 0.58, size * 0.58);
+    ctx.lineTo(size * 0.8, size * 0.3);
+    ctx.stroke();
+
+    return c.toDataURL('image/png');
+  }
+
+  const icon192 = makePngIcon(192);
+  const icon512 = makePngIcon(512);
+
+  const manifest = {
+    name: 'My US Port',
+    short_name: 'My US Port',
+    description: 'ระบบติดตามพอร์ตหุ้นสหรัฐฯ และเรดาร์ AI',
+    start_url: './index.html',
+    scope: './',
+    display: 'standalone',
+    background_color: '#0c0816',
+    theme_color: '#0c0816',
+    orientation: 'portrait',
+    icons: [
+      { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    ]
+  };
+
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  let link = document.querySelector('link[rel="manifest"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'manifest';
+    document.head.appendChild(link);
+  }
+  link.href = url;
+})();
+</script>
 </script>
 </body>
 </html>
