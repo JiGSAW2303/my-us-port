@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./launchericon-192x192.png" />
-<link rel="apple-touch-icon" sizes="192x192" href="./launchericon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./launchericon-192x192.png" />
   <title>My US Port</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -580,6 +580,7 @@
     loadDashboard(true);
   }
 
+  const DASH_CACHE_KEY = 'my_us_port_dash_cache_v1';
   let gDash = null;
   let gRadar = null;
   let gRadarMode = 'AGG';
@@ -646,11 +647,33 @@
       document.getElementById('posList').innerHTML = '<div class="muted">ไปที่แท็บ <b>ข่าว/ตั้งค่า</b> → วางลิงก์ API แล้วกดบันทึกครับ</div>';
       return;
     }
+
+    // 1. แสดงข้อมูลเก่าจากแคชในมือถือทันที (< 0.1 วิ)
+    if (!force && !gDash) {
+      try {
+        const cachedRaw = localStorage.getItem(DASH_CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && cached.ok) {
+            gDash = cached;
+            renderDashboard(cached);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 2. ดึงข้อมูลล่าสุดจาก Google Apps Script เบื้องหลัง
     callGas('getDashboardData', [!!force]).then(res => {
-      if (!res || !res.ok) { toast('โหลดข้อมูลไม่สำเร็จ: ' + (res && res.error)); return; }
+      if (!res || !res.ok) {
+        if (!gDash) toast('โหลดข้อมูลไม่สำเร็จ: ' + (res && res.error));
+        return;
+      }
       gDash = res;
+      try { localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(res)); } catch (e) {}
       renderDashboard(res);
-    }).catch(err => { if (err.message !== 'NO_API_URL') toast('Error: ' + err.message); });
+    }).catch(err => {
+      if (err.message !== 'NO_API_URL' && !gDash) toast('Error: ' + err.message);
+    });
 
     callGas('getSettingsForUi', []).then(cfg => {
       if (!cfg) return;
