@@ -371,6 +371,12 @@
         <span class="card-title-left">📊 หุ้นพอร์ตหลัก</span>
         <span class="dim">50 / 30 / 20</span>
       </div>
+      <div id="allocDonutWrap" style="display:flex; align-items:center; gap:14px; margin-bottom:14px; padding:12px; border-radius:16px; background:var(--surface-2); border:1px solid var(--border);">
+        <svg id="allocDonutSvg" width="84" height="84" viewBox="0 0 100 100" style="flex-shrink:0; transform:rotate(-90deg);">
+          <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14"/>
+        </svg>
+        <div id="allocLegend" style="flex:1; display:flex; flex-direction:column; gap:5px; font-size:0.78rem;"></div>
+      </div>
       <div id="posList" class="muted">กำลังโหลดข้อมูล...</div>
     </div>
 
@@ -652,7 +658,6 @@
       return;
     }
 
-    // 1. แสดงข้อมูลเก่าจากแคชในมือถือทันที (< 0.1 วิ)
     if (!force && !gDash) {
       try {
         const cachedRaw = localStorage.getItem(DASH_CACHE_KEY);
@@ -669,7 +674,6 @@
       tEl.textContent = 'กำลังดึงข้อมูลสด...';
     }
 
-    // 2. ดึงข้อมูลล่าสุดจาก Google Apps Script เบื้องหลัง
     callGas('getDashboardData', [!!force]).then(res => {
       if (!res || !res.ok) {
         if (!gDash) toast('โหลดข้อมูลไม่สำเร็จ: ' + (res && res.error));
@@ -697,6 +701,41 @@
       document.getElementById('setMaxOpen').value = cfg.maxOpenPositions || 3;
       document.getElementById('setWatch').value = cfg.watchlist || '';
     }).catch(() => {});
+  }
+
+  function renderAllocDonut(positions) {
+    const svg = document.getElementById('allocDonutSvg');
+    const legend = document.getElementById('allocLegend');
+    if (!svg || !legend) return;
+
+    const COLORS = { NVDA: '#34d399', AMZN: '#fbbf24', GOOGL: '#38bdf8' };
+    const TARGETS = { NVDA: 50, AMZN: 30, GOOGL: 20 };
+    const r = 38, c = 2 * Math.PI * r;
+    let offset = 0;
+
+    let circles = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14"/>`;
+    let legHtml = '';
+
+    (positions || []).forEach(p => {
+      const sym = p.symbol;
+      const pct = Math.max(0, Number(p.weight || 0) * 100);
+      const col = COLORS[sym] || '#c084fc';
+      const dash = (pct / 100) * c;
+      circles += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}" stroke-linecap="butt"/>`;
+      offset += dash;
+
+      const t = TARGETS[sym] || 0;
+      legHtml += `<div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="display:flex; align-items:center; gap:6px;">
+          <span style="width:9px; height:9px; border-radius:50%; background:${col}; display:inline-block;"></span>
+          <strong>${sym}</strong>
+        </span>
+        <span class="num">${pct.toFixed(1)}% <span class="dim">/ ${t}%</span></span>
+      </div>`;
+    });
+
+    svg.innerHTML = circles;
+    legend.innerHTML = legHtml || '<span class="dim">ยังไม่มีข้อมูลสัดส่วน</span>';
   }
 
   function renderDashboard(d) {
@@ -766,6 +805,7 @@
       </div>`;
     }).join('');
     document.getElementById('posList').innerHTML = posHtml || '<div class="muted">ยังไม่มีข้อมูลหุ้น</div>';
+    renderAllocDonut(d.positions);
 
     document.getElementById('dcaBudgetLabel').textContent = `งบ ${fmtThb(d.dcaBudgetThb)}`;
     const dcaHtml = (d.dcaRebalance || []).map(x => `
@@ -872,7 +912,6 @@
   }
 
   function runRadar(force) {
-    // 1. แสดงผลสแกนล่าสุดจากแคชในมือถือทันที (ถ้ามี)
     if (!force && !gRadar) {
       try {
         const raw = localStorage.getItem(RADAR_CACHE_KEY);
