@@ -623,7 +623,7 @@
     const el = document.getElementById(id);
     if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
   }
-  
+
   function showPage(name, btn) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const target = document.getElementById('page-' + name);
@@ -632,9 +632,7 @@
     if (btn) btn.classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'radar' && !gRadar && API_URL) runRadar(false);
-    if (dcaFloatBtn) {
-      dcaFloatBtn.style.display = (name === 'dash') ? 'inline-flex' : 'none';
-    }
+    if (dcaFloatBtn) dcaFloatBtn.style.display = 'none';
   }
 
   function applyPrivacyUI() {
@@ -1282,7 +1280,7 @@
     m.style.display = 'flex';
   }
 
- function syncDcaFloatAndBadges() {
+  function syncDcaFloatAndBadges() {
     // ซ่อนปุ่มลอย DCA ถัวด่วนออกถาวร (เหลือเฉพาะปุ่มในแถวหุ้นที่ติดลบ)
     const oldBtn = document.getElementById('dcaSyncBtn');
     if (oldBtn) oldBtn.remove();
@@ -1290,26 +1288,6 @@
 
     const eyeFill = (document.getElementById('pbEyeL')?.getAttribute('fill') || '').toLowerCase();
     const isRed = eyeFill.includes('fb7185');
-
-    if (dcaModalEl) {
-      const note = dcaModalEl.querySelector('#dcaMoodNote');
-      if (note) {
-        note.textContent = isRed ? 'หุ่นยนต์ติดแดง • ลองจำลองลดต้นทุนดูครับ' : 'พอร์ตปกติ • จำลองเติมไม้ได้ตามแผน';
-        note.style.color = isRed ? '#fda4af' : '#c4b5fd';
-      }
-    }
-
-    document.querySelectorAll('.red-bot-dca-btn').forEach(b => {
-      b.style.display = isRed ? 'inline-flex' : 'none';
-    });
-  }
-
-    const eyeFill = (document.getElementById('pbEyeL')?.getAttribute('fill') || '').toLowerCase();
-    const isRed = eyeFill.includes('fb7185');
-    dcaFloatBtn.textContent = isRed ? '🚨 DCA ถัวด่วน' : '🧮 DCA';
-    dcaFloatBtn.style.background = isRed ? 'rgba(251,113,133,0.22)' : '#241342';
-    dcaFloatBtn.style.border = isRed ? '1px solid rgba(251,113,133,0.85)' : '1px solid rgba(192,132,252,0.55)';
-    dcaFloatBtn.style.color = isRed ? '#fecdd3' : '#f3e8ff';
 
     if (dcaModalEl) {
       const note = dcaModalEl.querySelector('#dcaMoodNote');
