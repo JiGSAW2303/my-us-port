@@ -312,6 +312,7 @@
         </div>
         <div id="sumTotalThb" class="hero-val num">฿0</div>
         <div id="sumSub" class="dim num">$0.00 • FX: -</div>
+        <div id="dashUpdatedAt" class="dim" style="font-size:0.68rem; margin-top:2px; opacity:0.85;">กำลังเช็กข้อมูล...</div>
       </div>
 
       <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
@@ -581,6 +582,7 @@
   }
 
   const DASH_CACHE_KEY = 'my_us_port_dash_cache_v1';
+  const RADAR_CACHE_KEY = 'my_us_port_radar_cache_v1';
   let gDash = null;
   let gRadar = null;
   let gRadarMode = 'AGG';
@@ -643,8 +645,10 @@
   }
 
   function loadDashboard(force) {
+    const tEl = document.getElementById('dashUpdatedAt');
     if (!API_URL) {
       document.getElementById('posList').innerHTML = '<div class="muted">ไปที่แท็บ <b>ข่าว/ตั้งค่า</b> → วางลิงก์ API แล้วกดบันทึกครับ</div>';
+      if (tEl) tEl.textContent = 'ยังไม่ได้เชื่อม API';
       return;
     }
 
@@ -657,22 +661,31 @@
           if (cached && cached.ok) {
             gDash = cached;
             renderDashboard(cached);
+            if (tEl) tEl.textContent = '⚡ แสดงจากแคช • กำลังดึงข้อมูลสด...';
           }
         }
       } catch (e) {}
+    } else if (tEl) {
+      tEl.textContent = 'กำลังดึงข้อมูลสด...';
     }
 
     // 2. ดึงข้อมูลล่าสุดจาก Google Apps Script เบื้องหลัง
     callGas('getDashboardData', [!!force]).then(res => {
       if (!res || !res.ok) {
         if (!gDash) toast('โหลดข้อมูลไม่สำเร็จ: ' + (res && res.error));
+        if (tEl) tEl.textContent = '⚠ อัปเดตข้อมูลสดไม่สำเร็จ';
         return;
       }
       gDash = res;
       try { localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(res)); } catch (e) {}
       renderDashboard(res);
+      if (tEl) {
+        const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        tEl.textContent = `● ข้อมูลสด • อัปเดต ${nowStr} น.`;
+      }
     }).catch(err => {
       if (err.message !== 'NO_API_URL' && !gDash) toast('Error: ' + err.message);
+      if (tEl) tEl.textContent = '⚠ เชื่อมต่อไม่ได้ (แสดงข้อมูลล่าสุดที่เก็บไว้)';
     });
 
     callGas('getSettingsForUi', []).then(cfg => {
@@ -859,12 +872,28 @@
   }
 
   function runRadar(force) {
+    // 1. แสดงผลสแกนล่าสุดจากแคชในมือถือทันที (ถ้ามี)
+    if (!force && !gRadar) {
+      try {
+        const raw = localStorage.getItem(RADAR_CACHE_KEY);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached && cached.ok) {
+            gRadar = cached;
+            document.getElementById('radarNote').textContent = cached.note + ' • ' + cached.updatedAt + ' (แคช)';
+            renderRadar();
+          }
+        }
+      } catch (e) {}
+    }
+
     const btn = document.getElementById('btnScanRadar');
     btn.disabled = true; btn.textContent = 'กำลังสแกน...';
     callGas('scanRadar', [!!force]).then(res => {
       btn.disabled = false; btn.textContent = 'สแกนใหม่';
-      if (!res || !res.ok) { toast('สแกนไม่สำเร็จ'); return; }
+      if (!res || !res.ok) { if (!gRadar) toast('สแกนไม่สำเร็จ'); return; }
       gRadar = res;
+      try { localStorage.setItem(RADAR_CACHE_KEY, JSON.stringify(res)); } catch (e) {}
       document.getElementById('radarNote').textContent = res.note + ' • ' + res.updatedAt;
       renderRadar();
     }).catch(() => { btn.disabled = false; btn.textContent = 'สแกนใหม่'; });
