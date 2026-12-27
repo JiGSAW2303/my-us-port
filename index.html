@@ -623,6 +623,7 @@
     const el = document.getElementById(id);
     if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
   }
+  
   function showPage(name, btn) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const target = document.getElementById('page-' + name);
@@ -631,6 +632,9 @@
     if (btn) btn.classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'radar' && !gRadar && API_URL) runRadar(false);
+    if (dcaFloatBtn) {
+      dcaFloatBtn.style.display = (name === 'dash') ? 'inline-flex' : 'none';
+    }
   }
 
   function applyPrivacyUI() {
@@ -1283,9 +1287,11 @@
       dcaFloatBtn = document.createElement('button');
       dcaFloatBtn.id = 'dcaSyncBtn';
       dcaFloatBtn.type = 'button';
-      dcaFloatBtn.style.cssText = 'position:fixed;right:14px;bottom:84px;z-index:999;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);';
+      dcaFloatBtn.style.cssText = 'position:fixed;right:14px;bottom:102px;z-index:999;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);';
       dcaFloatBtn.addEventListener('click', () => openDcaFor('NVDA'));
       document.body.appendChild(dcaFloatBtn);
+      const isDashActive = document.getElementById('page-dash')?.classList.contains('active');
+    dcaFloatBtn.style.display = isDashActive ? 'inline-flex' : 'none';
     }
 
     const eyeFill = (document.getElementById('pbEyeL')?.getAttribute('fill') || '').toLowerCase();
