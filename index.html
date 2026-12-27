@@ -3,331 +3,1235 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f14" />
+  <meta name="theme-color" content="#0c0816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <title>My US Port</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0f14;
-      --surface: #131922;
-      --surface-2: #1a222e;
-      --border: #232d3b;
-      --text: #f3f6fa;
-      --muted: #8b98a9;
-      --green: #10b981;
-      --green-bg: rgba(16, 185, 129, 0.14);
-      --red: #f43f5e;
-      --red-bg: rgba(244, 63, 94, 0.14);
-      --accent: #38bdf8;
+      --bg: #0c0816;
+      --bg-glow: radial-gradient(circle at 80% 0%, rgba(168, 85, 247, 0.22), transparent 45%),
+                 radial-gradient(circle at 10% 30%, rgba(236, 72, 153, 0.12), transparent 40%);
+      --surface: rgba(24, 17, 42, 0.85);
+      --surface-2: rgba(36, 25, 62, 0.78);
+      --border: rgba(192, 132, 252, 0.18);
+      --border-strong: rgba(192, 132, 252, 0.34);
+      --text: #faf5ff;
+      --muted: #c4b5fd;
+      --dim: #9d8cc7;
+      --accent: #c084fc;
+      --accent-pink: #f472b6;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --radius: 22px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: 'Inter', 'Noto Sans Thai', system-ui, sans-serif;
-      background: var(--bg);
+      font-family: 'Prompt', 'Kanit', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
       color: var(--text);
-      padding-bottom: 92px;
-      overscroll-behavior-y: contain;
+      padding-bottom: 112px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 15, 20, 0.88);
-      backdrop-filter: blur(14px);
+    .num { font-family: 'Kanit', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(12, 8, 22, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .brand { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
-    .refresh-btn {
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 1.08rem; letter-spacing: -0.01em; }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(192,132,252,0.28), rgba(244,114,182,0.25));
+      border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; box-shadow: 0 0 14px rgba(192, 132, 252, 0.3);
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.72rem; font-weight: 500;
+      padding: 4px 10px; border-radius: 99px;
       background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 6px 12px;
-      font-size: 0.78rem; font-weight: 500; cursor: pointer;
+      color: var(--muted); white-space: nowrap;
     }
+    .pill.open { color: var(--green); border-color: rgba(52,211,153,0.35); background: var(--green-bg); }
+    .pill.warn { color: var(--amber); border-color: rgba(251,191,36,0.35); background: var(--amber-bg); }
+    .pill.bad  { color: var(--red); border-color: rgba(251,113,133,0.35); background: var(--red-bg); }
+    .pill.good { color: var(--green); border-color: rgba(52,211,153,0.35); background: var(--green-bg); }
+    .pill.info { color: var(--accent); border-color: var(--border-strong); background: rgba(192,132,252,0.14); }
 
-    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
-    .page { display: none; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: var(--surface-2);
+      color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.15s;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 24px; }
+    .page { display: none; animation: fadeIn 0.22s ease; }
     .page.active { display: block; }
-
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 14px;
-    }
-    .label { font-size: 0.78rem; color: var(--muted); }
-    .total-val { font-size: 2.2rem; font-weight: 700; margin: 6px 0 4px; letter-spacing: -0.03em; }
-    .sub-val { font-size: 0.82rem; color: var(--muted); }
-
-    .pnl-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 600;
-    }
-    .badge.pos { background: var(--green-bg); color: var(--green); }
-    .badge.neg { background: var(--red-bg); color: var(--red); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .card {
       background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 12px;
     }
-    .card-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
-
-    .stock-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 0; border-top: 1px solid var(--border);
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(88, 28, 135, 0.55) 0%, rgba(28, 17, 50, 0.92) 60%, rgba(19, 13, 35, 0.96) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 18px 16px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 32px rgba(139, 92, 246, 0.18);
     }
-    .stock-row:first-of-type { border-top: none; padding-top: 2px; }
-    .stock-row:last-of-type { padding-bottom: 2px; }
-    .sym { font-weight: 700; font-size: 0.96rem; }
-    .meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
-    .right { text-align: right; }
+    .mascot-float {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      filter: drop-shadow(0 6px 14px rgba(192, 132, 252, 0.55));
+      animation: bob 3.2s ease-in-out infinite;
+      pointer-events: none;
+      opacity: 0.98;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    .card-title {
+      font-size: 0.94rem; font-weight: 600; margin: 0 0 12px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .card-title-left { display: flex; align-items: center; gap: 7px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 10px; }
+    .stat-label { font-size: 0.72rem; color: var(--dim); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+    .stat-val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+
     .pos { color: var(--green); }
     .neg { color: var(--red); }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .dim { color: var(--dim); font-size: 0.75rem; }
+
+    .hero-val { font-size: 2.25rem; font-weight: 700; line-height: 1.08; margin: 4px 0; letter-spacing: -0.02em; }
+    .pnl-pill { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 99px; font-size: 0.82rem; font-weight: 600; }
+    .pnl-pill.pos { background: var(--green-bg); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+    .pnl-pill.neg { background: var(--red-bg); color: var(--red); border: 1px solid rgba(251,113,133,0.3); }
+
+    .progress { height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #c084fc, #f472b6, #38bdf8); transition: width 0.5s ease; }
 
     .btn {
-      width: 100%; border: none; border-radius: 12px; padding: 11px;
-      font-family: inherit; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+      border: none; border-radius: 14px; padding: 10px 14px;
+      font-family: inherit; font-weight: 600; font-size: 0.84rem;
+      cursor: pointer; background: var(--text); color: #1e1038;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s, opacity 0.15s;
     }
-    .btn-primary { background: var(--text); color: #0b0f14; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn:active { transform: scale(0.96); opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ai { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; box-shadow: 0 6px 20px rgba(168, 85, 247, 0.38); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-green { background: var(--green); color: #022c22; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 11px; }
+    .btn-flex { flex: 1; }
 
-    input, select {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-family: inherit; font-size: 0.88rem; margin-top: 4px; margin-bottom: 10px;
+    input, select, textarea {
+      width: 100%; background: rgba(12, 8, 22, 0.9); color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: 13px;
+      padding: 10px 12px; font-family: inherit; font-size: 0.88rem;
+      outline: none; transition: border-color 0.15s;
     }
+    input:focus, select:focus { border-color: var(--accent-pink); }
+    label { display: block; font-size: 0.74rem; color: var(--muted); margin: 10px 0 4px; font-weight: 500; }
+
+    .row-item { border-top: 1px solid var(--border); padding: 12px 0; }
+    .row-item:first-child { border-top: none; padding-top: 2px; }
+    .row-item:last-child { padding-bottom: 2px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .sym-row { display: flex; align-items: center; gap: 10px; }
+    .sym-avatar {
+      width: 38px; height: 38px; border-radius: 13px;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; color: var(--text); flex-shrink: 0;
+    }
+    .sym-avatar.nvda { background: rgba(52,211,153,0.16); color: #6ee7b7; border-color: rgba(52,211,153,0.3); }
+    .sym-avatar.amzn { background: rgba(251,191,36,0.16); color: #fcd34d; border-color: rgba(251,191,36,0.3); }
+    .sym-avatar.googl { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.3); }
+
+    .ai-box {
+      margin-top: 12px; background: rgba(12, 8, 22, 0.72);
+      border: 1px solid var(--border-strong); border-radius: 18px;
+      padding: 12px; font-size: 0.84rem; line-height: 1.55; max-height: 380px; overflow-y: auto;
+    }
+    .ai-item { padding: 10px 12px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px; }
+    .ai-item:first-child { margin-top: 0; }
+    .ai-item strong { color: #f5d0fe; font-weight: 600; }
+
+    .seg-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: rgba(12, 8, 22, 0.8); padding: 4px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 12px; gap: 4px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--dim);
+      font-family: inherit; font-size: 0.8rem; font-weight: 600;
+      padding: 8px; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+    }
+    .seg-btn.active { background: linear-gradient(135deg, rgba(168,85,247,0.32), rgba(236,72,153,0.22)); color: var(--text); border: 1px solid var(--border-strong); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--dim); font-weight: 500; font-size: 0.74rem; }
+    tr:last-child td { border-bottom: none; }
 
     .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(19, 25, 34, 0.94);
-      backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+      position: fixed; bottom: max(12px, env(safe-area-inset-bottom));
+      left: 12px; right: 12px; max-width: 696px; margin: 0 auto; z-index: 60;
+      background: rgba(20, 14, 36, 0.94);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-strong); border-radius: 26px;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 7px 6px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(168, 85, 247, 0.16);
     }
     .nav button {
-      background: none; border: none; color: var(--muted);
-      font-family: inherit; font-size: 0.72rem; font-weight: 500;
-      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+      background: none; border: none; color: var(--dim);
+      font-family: inherit; font-size: 0.7rem; font-weight: 500;
+      padding: 6px 2px; border-radius: 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: all 0.18s;
     }
-    .nav button.active { color: var(--text); font-weight: 600; }
-    .nav svg { width: 20px; height: 20px; }
+    .nav button.active { color: #f5d0fe; background: rgba(192, 132, 252, 0.18); font-weight: 600; }
+    .nav svg { width: 20px; height: 20px; stroke-width: 1.9; }
 
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); padding: 8px 16px; border-radius: 99px; font-size: 0.8rem;
-      display: none; z-index: 50;
+      z-index: 99; background: #22163b; border: 1px solid var(--border-strong);
+      color: var(--text); padding: 10px 16px; border-radius: 99px;
+      font-size: 0.82rem; font-weight: 500; display: none;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65); white-space: nowrap;
     }
   </style>
 </head>
 <body>
 
+<div class="header">
+  <div class="brand">
+    <div class="brand-logo" aria-label="logo">🐱</div>
+    <span>My US Port</span>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <span id="mktBadge" class="pill">กำลังโหลด...</span>
+    <button class="icon-btn" onclick="loadDashboard(true)" aria-label="รีเฟรช">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+    </button>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
-<div class="topbar">
-  <div class="brand">My US Port</div>
-  <button class="refresh-btn" onclick="loadData()">รีเฟรช</button>
-</div>
-
 <div class="container">
-  <!-- TAB 1: HOME -->
-  <div id="tab-home" class="page active">
-    <div class="hero">
-      <div class="label">มูลค่าพอร์ตหลัก</div>
-      <div id="totalThb" class="total-val">฿0</div>
-      <div id="totalSub" class="sub-val">$0.00 • FX -</div>
-      <div class="pnl-row">
-        <span id="unrealBadge" class="badge neg">$0.00 (0%)</span>
-        <span id="mktState" class="label">กำลังโหลด...</span>
+  <!-- PAGE 1: DASHBOARD -->
+  <div id="page-dash" class="page active">
+    <div class="hero-card">
+      <div id="portBotWrap" class="mascot-float" aria-label="สถานะพอร์ตหุ่นยนต์">
+        <svg id="portBotSvg" width="68" height="68" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pbShell" x1="18" y1="18" x2="82" y2="82" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f5e9ff"/>
+              <stop offset="55%" stop-color="#b978ff"/>
+              <stop offset="100%" stop-color="#581c87"/>
+            </linearGradient>
+            <linearGradient id="pbVisor" x1="25" y1="36" x2="75" y2="67" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#190d2e"/>
+              <stop offset="100%" stop-color="#07040f"/>
+            </linearGradient>
+            <filter id="pbGlow" x="-35%" y="-35%" width="170%" height="170%">
+              <feGaussianBlur stdDeviation="2.6" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <line x1="50" y1="24" x2="50" y2="11" stroke="#e9d5ff" stroke-width="3.8" stroke-linecap="round"/>
+          <circle id="pbTip" cx="50" cy="9" r="5.2" fill="#34d399" filter="url(#pbGlow)"/>
+          <rect x="11" y="42" width="8" height="19" rx="4" fill="#7e22ce"/>
+          <rect x="81" y="42" width="8" height="19" rx="4" fill="#7e22ce"/>
+          <rect x="18" y="24" width="64" height="53" rx="21" fill="url(#pbShell)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+          <ellipse cx="43" cy="31" rx="15" ry="4" fill="rgba(255,255,255,0.32)"/>
+          <rect x="25" y="36" width="50" height="31" rx="12" fill="url(#pbVisor)" stroke="rgba(216,180,254,0.45)" stroke-width="1.4"/>
+          <circle id="pbEyeL" cx="39" cy="49" r="5.8" fill="#34d399" filter="url(#pbGlow)"/>
+          <circle id="pbEyeR" cx="61" cy="49" r="5.8" fill="#34d399" filter="url(#pbGlow)"/>
+          <circle cx="41" cy="47" r="1.8" fill="#ffffff"/>
+          <circle cx="63" cy="47" r="1.8" fill="#ffffff"/>
+          <ellipse id="pbCheekL" cx="32" cy="56" rx="3.5" ry="2" fill="#f472b6" opacity="0.55"/>
+          <ellipse id="pbCheekR" cx="68" cy="56" rx="3.5" ry="2" fill="#f472b6" opacity="0.55"/>
+          <path id="pbMouth" d="M43 58 Q50 64 57 58" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+
+      <div style="padding-right: 76px;">
+        <div class="stat-label">
+          <span>มูลค่าพอร์ตหลักรวม</span>
+          <button id="privacyToggleBtn" type="button" title="ซ่อน/แสดงยอดเงิน" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:1px 8px;font-size:11px;cursor:pointer;color:#fff;">👁️</button>
+        </div>
+        <div id="sumTotalThb" class="hero-val num">฿0</div>
+        <div id="sumSub" class="dim num">$0.00 • FX: -</div>
+      </div>
+
+      <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div id="sumUnreal" class="pnl-pill neg num">$0.00</div>
+        <div id="sumRealized" class="dim num">Realized: $0.00</div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="flex-between dim" style="font-size:0.74rem;">
+          <span>เป้าหมายพอร์ต</span>
+          <span id="goalText" class="num">0%</span>
+        </div>
+        <div class="progress"><div id="goalBar" style="width:0%"></div></div>
+      </div>
+
+      <div style="margin-top:14px; display:flex; gap:8px;">
+        <button class="btn btn-ai btn-flex" onclick="runHealthCheck()">✨ AI สรุปพอร์ต</button>
+        <button class="btn btn-ghost btn-flex" onclick="toggleCard('txFormCard')">+ บันทึกซื้อ/ขาย</button>
+      </div>
+
+      <div id="healthResult" class="ai-box" style="display:none;"></div>
+    </div>
+
+    <div id="txFormCard" class="card" style="display:none;">
+      <div class="card-title"><span>บันทึกซื้อ/ขาย พอร์ตหลัก</span></div>
+      <div class="grid-2">
+        <div>
+          <label>หุ้นหลัก</label>
+          <select id="txSym">
+            <option value="NVDA">NVDA</option>
+            <option value="AMZN">AMZN</option>
+            <option value="GOOGL">GOOGL</option>
+          </select>
+        </div>
+        <div>
+          <label>ประเภท</label>
+          <select id="txType">
+            <option value="BUY">BUY (ซื้อ)</option>
+            <option value="SELL">SELL (ขาย)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div><label>จำนวนหุ้น</label><input id="txShares" type="number" step="any" placeholder="0.5" /></div>
+        <div><label>ราคา USD</label><input id="txPrice" type="number" step="any" placeholder="120.50" /></div>
+        <div><label>ค่าธรรมเนียม</label><input id="txFee" type="number" step="any" value="0" /></div>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:8px;">
+        <button class="btn btn-green btn-flex" onclick="submitCoreTx()">บันทึกรายการ</button>
+        <button class="btn btn-ghost" onclick="toggleCard('txFormCard')">ยกเลิก</button>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span>หุ้นหลัก (50 / 30 / 20)</span>
-        <span class="label" id="dcaLabel">DCA ฿1,200</span>
+        <span class="card-title-left">📊 หุ้นพอร์ตหลัก</span>
+        <span class="dim">50 / 30 / 20</span>
       </div>
-      <div id="posList"><div class="label">กำลังดึงข้อมูล...</div></div>
+      <div id="posList" class="muted">กำลังโหลดข้อมูล...</div>
     </div>
 
-    <button class="btn btn-primary" onclick="switchTab('more', document.querySelectorAll('.nav button')[2])">+ บันทึกซื้อ / ขาย</button>
-  </div>
-
-  <!-- TAB 2: RADAR -->
-  <div id="tab-radar" class="page">
     <div class="card">
       <div class="card-title">
-        <span>เรดาร์ Swing</span>
-        <button class="refresh-btn" onclick="loadRadar()">สแกน</button>
+        <span class="card-title-left">💸 DCA Auto Rebalance</span>
+        <span id="dcaBudgetLabel" class="pill info num">งบ ฿1,200</span>
       </div>
-      <div id="radarList"><div class="label">กด "สแกน" เพื่อดูหุ้นน่าสนใจ</div></div>
+      <div id="dcaList" class="muted">-</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="card-title-left">📅 วันประกาศงบ (Earnings)</span></div>
+      <div id="earningsList" class="muted">กำลังตรวจสอบ...</div>
     </div>
   </div>
 
-  <!-- TAB 3: MORE -->
-  <div id="tab-more" class="page">
+  <!-- PAGE 2: RADAR & AI -->
+  <div id="page-radar" class="page">
     <div class="card">
-      <div class="card-title">บันทึกซื้อ / ขาย</div>
-      <select id="txSym">
-        <option value="NVDA">NVDA</option>
-        <option value="AMZN">AMZN</option>
-        <option value="GOOGL">GOOGL</option>
-      </select>
-      <select id="txType">
-        <option value="BUY">ซื้อ (BUY)</option>
-        <option value="SELL">ขาย (SELL)</option>
-      </select>
-      <input id="txShares" type="number" step="any" placeholder="จำนวนหุ้น" />
-      <input id="txPrice" type="number" step="any" placeholder="ราคา (USD)" />
-      <button class="btn btn-primary" onclick="submitTx()">บันทึกรายการ</button>
+      <div class="card-title">
+        <span class="card-title-left">🚀 เรดาร์หาหุ้น AI (2-Stage)</span>
+        <button class="btn btn-sm btn-ai" id="btnScanRadar" onclick="runRadar(true)">สแกนใหม่</button>
+      </div>
+      <div id="radarNote" class="dim" style="margin-bottom:10px;">กด "สแกนใหม่" เพื่อดึงหุ้นมาแรงทั้งตลาดสหรัฐฯ</div>
+      <div class="seg-tabs">
+        <button class="seg-btn active" id="tabAgg" onclick="switchRadarMode('AGG')">สายซิ่ง (Aggressive)</button>
+        <button class="seg-btn" id="tabBal" onclick="switchRadarMode('BAL')">สมดุล (Balanced)</button>
+      </div>
+      <div id="radarList" class="muted">ยังไม่มีข้อมูลสแกน</div>
     </div>
 
     <div class="card">
-      <div class="card-title">การตั้งค่าการเชื่อมต่อ</div>
-      <div class="label">Apps Script API URL</div>
+      <div class="card-title"><span class="card-title-left">✨ วิเคราะห์หุ้นรายตัว / เทียบหุ้น</span></div>
+      <label style="margin-top:0;">วิเคราะห์หุ้น 1 ตัว</label>
+      <div style="display:flex; gap:8px;">
+        <input id="aiSingleSym" placeholder="เช่น NVDA, PLTR" />
+        <button class="btn btn-ai btn-sm" style="white-space:nowrap;" onclick="runAiSingle()">วิเคราะห์</button>
+      </div>
+      <label>เปรียบเทียบ 2-3 ตัว</label>
+      <div style="display:flex; gap:8px;">
+        <input id="aiCmpSyms" placeholder="NVDA, AMZN" />
+        <button class="btn btn-ghost btn-sm" style="white-space:nowrap;" onclick="runAiCompare()">เทียบ</button>
+      </div>
+      <div id="aiStockResult" class="ai-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: SWING JOURNAL -->
+  <div id="page-swing" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>💰 พอร์ตทุน Swing (THB)</span>
+        <button class="btn btn-ghost btn-sm" onclick="toggleCard('capFormCard')">เติม/ถอนทุน</button>
+      </div>
+      <div class="grid-3">
+        <div class="stat-box"><div class="stat-label">ทุนสุทธิ</div><div id="swEq" class="stat-val num">฿0</div></div>
+        <div class="stat-box"><div class="stat-label">คงเหลือ</div><div id="swAvail" class="stat-val pos num">฿0</div></div>
+        <div class="stat-box"><div class="stat-label">งบเสี่ยง/ไม้</div><div id="swRisk" class="stat-val num">฿0</div></div>
+      </div>
+      <div id="capFormCard" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+        <div class="grid-2">
+          <select id="capType">
+            <option value="DEPOSIT">เติมทุน (DEPOSIT)</option>
+            <option value="WITHDRAW">ถอนทุน (WITHDRAW)</option>
+          </select>
+          <input id="capAmt" type="number" placeholder="จำนวนบาท" />
+        </div>
+        <button class="btn btn-green" style="width:100%; margin-top:8px;" onclick="submitCapital()">บันทึก</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 เปิดไม้ Swing ใหม่</span>
+        <button class="btn btn-ghost btn-sm" onclick="toggleCard('openSwingForm')">เปิด/ซ่อน</button>
+      </div>
+      <div id="openSwingForm" style="display:none;">
+        <div class="grid-3">
+          <div><label>Symbol</label><input id="swSym" placeholder="PLTR" /></div>
+          <div><label>Strategy</label><select id="swStrat"><option value="AGGRESSIVE">สายซิ่ง</option><option value="BALANCED">สมดุล</option></select></div>
+          <div>
+            <label>Thesis Tag</label>
+            <select id="swTag">
+              <option value="Breakout">Breakout</option>
+              <option value="Pullback">Pullback</option>
+              <option value="Momentum">Momentum</option>
+              <option value="Earnings">Earnings</option>
+              <option value="MeanReversion">Mean Rev.</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><label>ราคาเข้า (Entry)</label><input id="swEntry" type="number" step="any" /></div>
+          <div><label>จำนวนหุ้น</label><input id="swShares" type="number" step="any" /></div>
+        </div>
+        <div class="grid-3">
+          <div><label>Stop Loss</label><input id="swSl" type="number" step="any" /></div>
+          <div><label>TP1</label><input id="swTp1" type="number" step="any" /></div>
+          <div><label>TP2</label><input id="swTp2" type="number" step="any" /></div>
+        </div>
+        <label>หมายเหตุเพิ่มเติม</label>
+        <input id="swReason" placeholder="เช่น เบรกเอาต์ 20 วัน วอลุ่มพุ่ง" />
+        <button class="btn btn-ai" style="width:100%; margin-top:12px;" type="button" onclick="runAiCheckSwing()">✨ ให้ AI เช็กแผน (SL/TP & R:R)</button>
+        <div id="swAiCheckResult" class="ai-box" style="display:none;"></div>
+        <button class="btn btn-green" style="width:100%; margin-top:12px;" onclick="submitOpenSwing()">ยืนยันเปิดไม้ Swing</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📈 สถิติ & แยกตาม Thesis Tag</span></div>
+      <div id="swStatsGrid" class="grid-3" style="margin-bottom:12px;"></div>
+      <table>
+        <thead><tr><th>Thesis Tag</th><th>ไม้</th><th>Win Rate</th><th style="text-align:right;">Net PnL</th></tr></thead>
+        <tbody id="swTagBody"><tr><td colspan="4" class="muted">ยังไม่มีประวัติปิดไม้</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>รายการไม้ Swing</span></div>
+      <div id="swJournalList" class="muted">ยังไม่มีรายการ</div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: NEWS & SETTINGS -->
+  <div id="page-news" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>📰 ข่าวหุ้นหลัก (AI สรุป)</span>
+        <button class="btn btn-sm btn-ghost" onclick="refreshNews()">ดึงข่าวใหม่</button>
+      </div>
+      <div id="newsList" class="muted">กำลังโหลดข่าว...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⚙️ ตั้งค่าระบบ</span></div>
+      <div class="grid-2">
+        <div><label>เป้าหมายพอร์ต (THB)</label><input id="setGoal" type="number" /></div>
+        <div><label>งบ DCA ต่อรอบ (THB)</label><input id="setDca" type="number" /></div>
+      </div>
+      <div class="grid-3">
+        <div><label>เสี่ยง/ไม้ (%)</label><input id="setRisk" type="number" step="0.1" /></div>
+        <div><label>R:R ขั้นต่ำ</label><input id="setRR" type="number" step="0.1" /></div>
+        <div><label>ไม้เปิดสูงสุด</label><input id="setMaxOpen" type="number" /></div>
+      </div>
+      <label>Watchlist เพิ่มเติม (คั่นด้วยลูกน้ำ)</label>
+      <input id="setWatch" placeholder="NVDA, PLTR, AMD" />
+      <button class="btn btn-ai" style="width:100%; margin-top:14px;" onclick="submitSettings()">บันทึกการตั้งค่า</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🔗 เชื่อมต่อ Google Apps Script</span></div>
+      <label style="margin-top:0;">Apps Script Web App URL (ลงท้าย /exec)</label>
       <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-      <button class="btn btn-ghost" onclick="saveApiUrl()">บันทึกลิงก์ API</button>
+      <button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="saveApiUrl()">บันทึกลิงก์ API</button>
     </div>
   </div>
 </div>
 
+<!-- FLOATING BOTTOM NAV -->
 <div class="nav">
-  <button class="active" onclick="switchTab('home', this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
-    <span>พอร์ต</span>
+  <button class="active" onclick="showPage('dash', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+    <span>พอร์ตหลัก</span>
   </button>
-  <button onclick="switchTab('radar', this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M16.2 7.8l-2 6.3-6.4 2.1 2-6.3z"/></svg>
-    <span>เรดาร์</span>
+  <button onclick="showPage('radar', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16.2 7.8l-2 6.3-6.4 2.1 2-6.3z"/></svg>
+    <span>เรดาร์/AI</span>
   </button>
-  <button onclick="switchTab('more', this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-    <span>เพิ่มเติม</span>
+  <button onclick="showPage('swing', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    <span>Swing</span>
+  </button>
+  <button onclick="showPage('news', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+    <span>ข่าว/ตั้งค่า</span>
   </button>
 </div>
 
 <script>
-  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwevpBy20KF9zxG8zJAu0wD_h89jOTxK-O0YJdw0oHB6uMeKZIdyOUcTuipkrXGfYAUBw/exec'; // วางลิงก์ Deploy ของ Google Apps Script ตรงนี้
-  let API_URL = localStorage.getItem('my_us_port_api') || DEFAULT_API_URL;
+  let API_URL = '';
+  try { API_URL = localStorage.getItem('my_us_port_api') || ''; } catch (e) {}
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 2800);
-  }
-
-  function switchTab(id, btn) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById('tab-' + id).classList.add('active');
-    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+  async function callGas(fn, args = []) {
+    if (!API_URL) {
+      toast('กรุณาใส่ลิงก์ API ในแท็บ "ข่าว/ตั้งค่า" ก่อนครับ');
+      throw new Error('NO_API_URL');
+    }
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn, args })
+    });
+    const text = await res.text();
+    try { return JSON.parse(text); } catch (e) { throw new Error('API ตอบกลับไม่ถูกต้อง'); }
   }
 
   function saveApiUrl() {
-    const v = document.getElementById('apiUrlInput').value.trim();
-    if (!v) return;
-    API_URL = v;
-    localStorage.setItem('my_us_port_api', v);
+    const val = document.getElementById('apiUrlInput').value.trim();
+    if (!val) { toast('กรุณาวางลิงก์ /exec'); return; }
+    API_URL = val;
+    try { localStorage.setItem('my_us_port_api', val); } catch (e) {}
     toast('บันทึกลิงก์ API แล้ว');
-    loadData();
+    loadDashboard(true);
   }
 
-  async function loadData() {
-    if (!API_URL || API_URL === 'YOUR_WEB_APP_URL') {
-      document.getElementById('mktState').textContent = 'ยังไม่ได้ใส่ลิงก์ API';
-      document.getElementById('posList').innerHTML = '<div class="label">ไปที่แท็บ "เพิ่มเติม" เพื่อวางลิงก์ Apps Script API ครับ</div>';
+  let gDash = null;
+  let gRadar = null;
+  let gRadarMode = 'AGG';
+  const gBizCache = {};
+  let gPrivacyHidden = false;
+
+  try { gPrivacyHidden = localStorage.getItem('my_us_port_privacy') === '1'; } catch (e) {}
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window._tToast);
+    window._tToast = setTimeout(() => { el.style.display = 'none'; }, 3200);
+  }
+  function fmtThb(n) { return '฿' + Math.round(Number(n || 0)).toLocaleString('th-TH'); }
+  function fmtUsd(n) { const v = Number(n || 0); return (v < 0 ? '-$' : '$') + Math.abs(v).toFixed(2); }
+  function escHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function renderAiMarkdown(text) {
+    const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return '<span class="muted">ไม่มีข้อมูลวิเคราะห์</span>';
+    return lines.map(line => {
+      let safe = escHtml(line).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      const isBullet = /^(\d+\.|\-|\*)\s+/.test(line);
+      return isBullet ? `<div class="ai-item">${safe}</div>` : `<div style="margin-bottom:6px; color:var(--muted);">${safe}</div>`;
+    }).join('');
+  }
+
+  function toggleCard(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  }
+  function showPage(name, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-' + name);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (name === 'radar' && !gRadar && API_URL) runRadar(false);
+  }
+
+  function applyPrivacyUI() {
+    const btn = document.getElementById('privacyToggleBtn');
+    const ids = ['sumTotalThb', 'sumSub', 'sumUnreal', 'sumRealized'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (gPrivacyHidden) {
+        if (!el.dataset.origText) el.dataset.origText = el.textContent;
+        el.textContent = '••••';
+      } else if (el.dataset.origText) {
+        el.textContent = el.dataset.origText;
+        delete el.dataset.origText;
+      }
+    });
+    if (btn) btn.textContent = gPrivacyHidden ? '🙈' : '👁️';
+  }
+
+  function loadDashboard(force) {
+    if (!API_URL) {
+      document.getElementById('posList').innerHTML = '<div class="muted">ไปที่แท็บ <b>ข่าว/ตั้งค่า</b> → วางลิงก์ API แล้วกดบันทึกครับ</div>';
       return;
     }
-    try {
-      const res = await fetch(`${API_URL}?action=dashboard`);
-      const d = await res.json();
-      if (!d || !d.ok) { toast('ดึงข้อมูลไม่สำเร็จ'); return; }
+    callGas('getDashboardData', [!!force]).then(res => {
+      if (!res || !res.ok) { toast('โหลดข้อมูลไม่สำเร็จ: ' + (res && res.error)); return; }
+      gDash = res;
+      renderDashboard(res);
+    }).catch(err => { if (err.message !== 'NO_API_URL') toast('Error: ' + err.message); });
 
-      const s = d.summary || {};
-      document.getElementById('totalThb').textContent = '฿' + Math.round(s.totalThb || 0).toLocaleString('th-TH');
-      document.getElementById('totalSub').textContent = `$${Number(s.totalUsd || 0).toFixed(2)} • FX ${d.fx || '-'}`;
-      const isPos = Number(s.unrealizedUsd || 0) >= 0;
-      const badge = document.getElementById('unrealBadge');
-      badge.className = 'badge ' + (isPos ? 'pos' : 'neg');
-      badge.textContent = `${isPos ? '+' : ''}$${Number(s.unrealizedUsd || 0).toFixed(2)} (${isPos ? '+' : ''}${s.unrealizedPct || 0}%)`;
-      document.getElementById('mktState').textContent = (d.market_status && d.market_status.label) || '';
-      document.getElementById('dcaLabel').textContent = `DCA ฿${(d.dcaBudgetThb || 1200).toLocaleString('th-TH')}`;
-
-      document.getElementById('posList').innerHTML = (d.positions || []).map(p => `
-        <div class="stock-row">
-          <div>
-            <div class="sym">${p.symbol}</div>
-            <div class="meta">${p.shares} หุ้น • ทุน $${p.avgCost} • สด $${p.price}</div>
-          </div>
-          <div class="right">
-            <div class="${p.pnlUsd >= 0 ? 'pos' : 'neg'}" style="font-weight:600;">${p.pnlUsd >= 0 ? '+' : ''}$${Number(p.pnlUsd).toFixed(2)}</div>
-            <div class="meta ${p.pnlUsd >= 0 ? 'pos' : 'neg'}">${p.pnlPct >= 0 ? '+' : ''}${p.pnlPct}%</div>
-          </div>
-        </div>
-      `).join('');
-    } catch (e) {
-      toast('เชื่อมต่อ API ไม่ได้');
-    }
+    callGas('getSettingsForUi', []).then(cfg => {
+      if (!cfg) return;
+      document.getElementById('setGoal').value = cfg.goalThb || 100000;
+      document.getElementById('setDca').value = cfg.dcaBudgetThb || 1200;
+      document.getElementById('setRisk').value = cfg.swingRiskPct || 1;
+      document.getElementById('setRR').value = cfg.minRR || 1.5;
+      document.getElementById('setMaxOpen').value = cfg.maxOpenPositions || 3;
+      document.getElementById('setWatch').value = cfg.watchlist || '';
+    }).catch(() => {});
   }
 
-  async function loadRadar() {
-    if (!API_URL || API_URL === 'YOUR_WEB_APP_URL') { toast('กรุณาใส่ลิงก์ API ก่อน'); return; }
-    document.getElementById('radarList').innerHTML = '<div class="label">กำลังสแกน...</div>';
-    try {
-      const res = await fetch(`${API_URL}?action=radar`);
-      const r = await res.json();
-      const list = (r && r.balanced) || [];
-      document.getElementById('radarList').innerHTML = list.map(x => `
-        <div class="stock-row">
+  function renderDashboard(d) {
+    updateMarketCountdown();
+
+    const s = d.summary || {};
+    const thbEl = document.getElementById('sumTotalThb');
+    const subEl = document.getElementById('sumSub');
+    const uEl = document.getElementById('sumUnreal');
+    const rEl = document.getElementById('sumRealized');
+
+    const thbText = fmtThb(s.totalThb);
+    const subText = `${fmtUsd(s.totalUsd)} • FX: ${d.fx || '-'}`;
+    const isPos = Number(s.unrealizedUsd || 0) >= 0;
+    const uText = `${isPos ? '▲' : '▼'} ${fmtUsd(s.unrealizedUsd)} (${isPos ? '+' : ''}${s.unrealizedPct}%)`;
+    const rText = `Realized: ${fmtUsd(s.realizedUsd)}`;
+
+    thbEl.dataset.origText = thbText;
+    subEl.dataset.origText = subText;
+    uEl.dataset.origText = uText;
+    rEl.dataset.origText = rText;
+
+    thbEl.textContent = gPrivacyHidden ? '••••' : thbText;
+    subEl.textContent = gPrivacyHidden ? '••••' : subText;
+    uEl.textContent = gPrivacyHidden ? '••••' : uText;
+    uEl.className = 'pnl-pill num ' + (isPos ? 'pos' : 'neg');
+    rEl.textContent = gPrivacyHidden ? '••••' : rText;
+
+    const goal = d.goalThb || 100000;
+    const pct = Math.min(100, Math.round((s.totalThb / goal) * 100));
+    document.getElementById('goalText').textContent = `${pct}% (${fmtThb(goal)})`;
+    document.getElementById('goalBar').style.width = pct + '%';
+
+    const TARGETS = { NVDA: 50, AMZN: 30, GOOGL: 20 };
+    const posHtml = (d.positions || []).map(p => {
+      const cls = String(p.symbol || '').toLowerCase();
+      const curPct = Number((p.weight * 100).toFixed(1));
+      const tPct = TARGETS[p.symbol] || 0;
+      const diff = +(curPct - tPct).toFixed(1);
+      let rebalHtml = '';
+      if (tPct > 0) {
+        if (Math.abs(diff) <= 1.5) rebalHtml = `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(52,211,153,0.14);color:#34d399;">พอดีเป้า</span>`;
+        else if (diff < 0) rebalHtml = `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(251,191,36,0.14);color:#fbbf24;">ขาด ${Math.abs(diff)}%</span>`;
+        else rebalHtml = `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(251,113,133,0.14);color:#fb7185;">เกิน +${diff}%</span>`;
+      }
+      const dcaBtnHtml = p.pnlUsd < 0
+        ? `<button type="button" class="red-bot-dca-btn" onclick="openDcaFor('${p.symbol}')" style="display:none;padding:1px 7px;border-radius:999px;border:1px solid rgba(251,113,133,0.85);background:rgba(251,113,133,0.2);color:#fecdd3;font-size:10px;font-weight:600;cursor:pointer;">🤖 ถัว DCA</button>`
+        : '';
+      return `
+      <div class="row-item flex-between">
+        <div class="sym-row">
+          <div class="sym-avatar ${cls}">${p.symbol}</div>
           <div>
-            <div class="sym">${x.symbol} <span class="label">Score ${x.score}</span></div>
-            <div class="meta">เข้า $${x.entry} • SL $${x.sl} • TP1 $${x.tp1}</div>
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              <strong>${p.symbol}</strong>
+              <span class="pill num" style="padding:1px 7px; font-size:0.68rem;">${curPct}%</span>
+              ${rebalHtml}
+              ${dcaBtnHtml}
+            </div>
+            <div class="dim num">${p.shares} หุ้น • ทุน $${p.avgCost} • สด $${p.price}</div>
           </div>
-          <div class="right"><span class="badge ${x.canOpen ? 'pos' : 'neg'}">${x.thStatus}</span></div>
         </div>
-      `).join('') || '<div class="label">ไม่พบสัญญาณ</div>';
-    } catch (e) {
-      toast('สแกนไม่สำเร็จ');
-    }
+        <div style="text-align:right;">
+          <div class="${p.pnlUsd >= 0 ? 'pos' : 'neg'} num" style="font-weight:700; font-size:0.92rem;">${fmtUsd(p.pnlUsd)}</div>
+          <div class="${p.pnlUsd >= 0 ? 'pos' : 'neg'} num" style="font-size:0.74rem; opacity:0.85;">${p.pnlPct >= 0 ? '+' : ''}${p.pnlPct}%</div>
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('posList').innerHTML = posHtml || '<div class="muted">ยังไม่มีข้อมูลหุ้น</div>';
+
+    document.getElementById('dcaBudgetLabel').textContent = `งบ ${fmtThb(d.dcaBudgetThb)}`;
+    const dcaHtml = (d.dcaRebalance || []).map(x => `
+      <div class="row-item flex-between">
+        <div>
+          <strong>${x.symbol}</strong> <span class="dim num">${x.currentPct}% / เป้า ${x.targetPct}%</span>
+          <div class="dim num">ส่วนต่าง <span class="${x.diffPct < 0 ? 'neg' : 'pos'}">${x.diffPct > 0 ? '+' : ''}${x.diffPct}%</span></div>
+        </div>
+        <div style="text-align:right;">
+          <strong class="pos num">${fmtThb(x.suggestedThb)}</strong>
+          <div class="dim num">${x.suggestedPct}% ของงบ</div>
+        </div>
+      </div>`).join('');
+    document.getElementById('dcaList').innerHTML = dcaHtml || '<div class="muted">-</div>';
+
+    const earnHtml = (d.earningsCalendar || []).map(e => `
+      <div class="row-item flex-between">
+        <div><strong>${e.symbol}</strong> <span class="dim num">${e.date} (${e.hour})</span></div>
+        <div><span class="pill num ${e.daysLeft <= 7 ? 'bad' : 'info'}">อีก ${e.daysLeft} วัน</span></div>
+      </div>`).join('');
+    document.getElementById('earningsList').innerHTML = earnHtml || '<div class="muted">ไม่พบกำหนดประกาศงบในช่วง 90 วันนี้</div>';
+
+    const sc = d.swingCapital || {};
+    document.getElementById('swEq').textContent = fmtThb(sc.totalEquityThb);
+    document.getElementById('swAvail').textContent = fmtThb(sc.availableThb);
+    document.getElementById('swRisk').textContent = fmtThb(sc.riskThb);
+
+    const st = d.swingStats || {};
+    document.getElementById('swStatsGrid').innerHTML = `
+      <div class="stat-box"><div class="stat-label">Win Rate</div><div class="stat-val num">${st.winRate || 0}%</div></div>
+      <div class="stat-box"><div class="stat-label">Net PnL</div><div class="stat-val num ${(st.netProfit||0)>=0?'pos':'neg'}">${fmtUsd(st.netProfit)}</div></div>
+      <div class="stat-box"><div class="stat-label">Profit Factor</div><div class="stat-val num">${st.profitFactor || 0}</div></div>`;
+
+    const tags = st.byTag || {};
+    const tagKeys = Object.keys(tags);
+    document.getElementById('swTagBody').innerHTML = tagKeys.length
+      ? tagKeys.map(k => {
+          const t = tags[k];
+          const wr = t.count ? ((t.wins / t.count) * 100).toFixed(0) : 0;
+          return `<tr><td><strong>${k}</strong></td><td class="num">${t.count}</td><td class="num">${wr}%</td><td style="text-align:right;" class="num ${t.pnl>=0?'pos':'neg'}">${fmtUsd(t.pnl)}</td></tr>`;
+        }).join('')
+      : '<tr><td colspan="4" class="muted">ยังไม่มีประวัติปิดไม้</td></tr>';
+
+    const jHtml = (d.journal || []).map(j => {
+      const isOpen = String(j.Status).toUpperCase() === 'OPEN';
+      const pnl = isOpen ? ((Number(j.curPrice || j.Entry_Price) - Number(j.Entry_Price)) * Number(j.Shares)) : Number(j.PnL_USD || 0);
+      return `
+        <div class="row-item flex-between">
+          <div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong>${j.Symbol}</strong>
+              <span class="pill ${isOpen ? 'info' : ''}" style="padding:1px 7px; font-size:0.68rem;">${j.Status}</span>
+              <span class="pill" style="padding:1px 7px; font-size:0.68rem;">${j.Thesis_Tag || 'ทั่วไป'}</span>
+            </div>
+            <div class="dim num" style="margin-top:3px;">เข้า $${j.Entry_Price} • ${j.Shares} หุ้น • SL $${j.SL_Price} • TP1 $${j.TP1_Price}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="${pnl>=0?'pos':'neg'} num" style="font-weight:700;">${fmtUsd(pnl)}</div>
+            ${isOpen ? `<button class="btn btn-red btn-sm" style="margin-top:4px;" onclick="promptCloseSwing('${j.Trade_ID}','${j.Symbol}',${j.curPrice||j.Entry_Price})">ปิดไม้</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+    document.getElementById('swJournalList').innerHTML = jHtml || '<div class="muted">ยังไม่มีรายการ</div>';
+
+    const nHtml = (d.news || []).map(n => `
+      <div class="row-item">
+        <div class="flex-between">
+          <span style="display:flex; align-items:center; gap:6px;">
+            <strong>${n.Symbol}</strong>
+            <span class="pill ${n.Sentiment==='GOOD'?'good':(n.Sentiment==='BAD'?'bad':'')}" style="padding:1px 7px; font-size:0.68rem;">${n.Sentiment}</span>
+          </span>
+          <span class="dim num" style="font-size:0.72rem;">${n.Time}</span>
+        </div>
+        <div style="margin:6px 0; font-size:0.86rem;">${n.Title}</div>
+        <button class="btn btn-ghost btn-sm" onclick="summarizeNews('${n.Symbol}', ${JSON.stringify(n.Title).replace(/"/g, '&quot;')})">✨ AI สรุปข่าว</button>
+      </div>`).join('');
+    document.getElementById('newsList').innerHTML = nHtml || '<div class="muted">ยังไม่มีข่าว</div>';
+
+    autoSyncPortBot();
+    syncDcaFloatAndBadges();
   }
 
-  async function submitTx() {
-    if (!API_URL || API_URL === 'YOUR_WEB_APP_URL') { toast('กรุณาใส่ลิงก์ API ก่อน'); return; }
-    const payload = {
-      action: 'tx',
+  function runHealthCheck() {
+    const box = document.getElementById('healthResult');
+    box.style.display = 'block';
+    box.innerHTML = '<div class="muted">กำลังวิเคราะห์สุขภาพพอร์ต...</div>';
+    callGas('aiPortfolioHealthCheck', []).then(res => {
+      box.innerHTML = res && res.text ? renderAiMarkdown(res.text) : '<span class="muted">วิเคราะห์ไม่สำเร็จ</span>';
+    }).catch(() => { box.innerHTML = '<span class="neg">เชื่อมต่อไม่สำเร็จ</span>'; });
+  }
+
+  function submitCoreTx() {
+    const tx = {
       symbol: document.getElementById('txSym').value,
       type: document.getElementById('txType').value,
       shares: Number(document.getElementById('txShares').value),
-      price: Number(document.getElementById('txPrice').value)
+      price: Number(document.getElementById('txPrice').value),
+      feeUsd: Number(document.getElementById('txFee').value || 0)
     };
-    try {
-      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-      const d = await res.json();
-      if (d && d.ok) { toast('บันทึกสำเร็จ'); loadData(); switchTab('home', document.querySelectorAll('.nav button')[0]); }
-      else toast(d.error || 'บันทึกไม่สำเร็จ');
-    } catch (e) {
-      toast('ส่งข้อมูลไม่สำเร็จ');
-    }
+    callGas('recordTransaction', [tx]).then(res => {
+      if (res && res.ok) { toast('บันทึกสำเร็จ'); toggleCard('txFormCard'); loadDashboard(true); }
+      else toast((res && res.error) || 'บันทึกไม่สำเร็จ');
+    }).catch(e => toast(e.message));
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    if (API_URL && API_URL !== 'YOUR_WEB_APP_URL') document.getElementById('apiUrlInput').value = API_URL;
-    loadData();
+  function runRadar(force) {
+    const btn = document.getElementById('btnScanRadar');
+    btn.disabled = true; btn.textContent = 'กำลังสแกน...';
+    callGas('scanRadar', [!!force]).then(res => {
+      btn.disabled = false; btn.textContent = 'สแกนใหม่';
+      if (!res || !res.ok) { toast('สแกนไม่สำเร็จ'); return; }
+      gRadar = res;
+      document.getElementById('radarNote').textContent = res.note + ' • ' + res.updatedAt;
+      renderRadar();
+    }).catch(() => { btn.disabled = false; btn.textContent = 'สแกนใหม่'; });
+  }
+
+  function switchRadarMode(m) {
+    gRadarMode = m;
+    document.getElementById('tabAgg').classList.toggle('active', m === 'AGG');
+    document.getElementById('tabBal').classList.toggle('active', m === 'BAL');
+    renderRadar();
+  }
+
+  function renderRadar() {
+    if (!gRadar) return;
+    const list = gRadarMode === 'AGG' ? (gRadar.aggressive || []) : (gRadar.balanced || []);
+    const html = list.map(x => `
+      <div class="row-item">
+        <div class="flex-between">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong>${x.symbol}</strong>
+            <span class="pill info num" style="padding:1px 7px; font-size:0.68rem;">Score ${x.score}</span>
+            <span class="pill ${x.canOpen ? 'good' : 'warn'}" style="padding:1px 7px; font-size:0.68rem;">${x.thStatus}</span>
+          </div>
+          <button class="btn btn-sm btn-green" onclick="fillSwingFromRadar('${x.symbol}',${x.entry},${x.shares},${x.sl},${x.tp1},${x.tp2},'${x.mode}')">เปิดไม้</button>
+        </div>
+        <div style="margin-top:6px;">
+          <button class="btn btn-ghost btn-sm" style="padding:3px 9px; font-size:0.7rem; border-radius:99px;" onclick="loadBizInfo('${x.symbol}')">🏢 บริษัทนี้ทำอะไร?</button>
+          <div id="biz-${x.symbol}" class="dim" style="display:${gBizCache[x.symbol] ? 'block' : 'none'}; margin-top:5px; padding:7px 10px; border-radius:10px; background:rgba(192,132,252,0.08); border:1px solid var(--border); color:var(--muted); font-size:0.76rem; line-height:1.45;">
+            ${gBizCache[x.symbol] || ''}
+          </div>
+        </div>
+        <div class="dim num" style="margin-top:6px;">เข้า $${x.entry} • SL $${x.sl} • TP1 $${x.tp1} • R:R 1:${x.rr} • แนะนำ ${x.shares} หุ้น</div>
+        <div class="muted" style="margin-top:2px;">${x.reason}</div>
+      </div>`).join('');
+    document.getElementById('radarList').innerHTML = html || '<div class="muted">ไม่พบสัญญาณที่เข้าเกณฑ์</div>';
+  }
+
+  function loadBizInfo(sym) {
+    const box = document.getElementById('biz-' + sym);
+    if (!box) return;
+    if (gBizCache[sym]) { box.style.display = box.style.display === 'none' ? 'block' : 'none'; return; }
+    box.style.display = 'block';
+    box.innerHTML = 'กำลังให้ AI สรุปข้อมูลบริษัท...';
+    callGas('aiGetCompanySummary', [sym]).then(res => {
+      const txt = (res && res.text)
+        ? escHtml(res.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')
+        : 'ไม่สามารถดึงข้อมูลได้';
+      gBizCache[sym] = txt;
+      box.innerHTML = txt;
+    }).catch(() => { box.innerHTML = 'ดึงข้อมูลไม่สำเร็จ ลองกดอีกครั้งครับ'; });
+  }
+
+  function fillSwingFromRadar(sym, entry, shares, sl, tp1, tp2, strat) {
+    document.getElementById('swSym').value = sym;
+    document.getElementById('swEntry').value = entry;
+    document.getElementById('swShares').value = shares || '';
+    document.getElementById('swSl').value = sl;
+    document.getElementById('swTp1').value = tp1;
+    document.getElementById('swTp2').value = tp2;
+    document.getElementById('swStrat').value = strat;
+    document.getElementById('swTag').value = strat === 'AGGRESSIVE' ? 'Breakout' : 'Pullback';
+    document.getElementById('openSwingForm').style.display = 'block';
+    showPage('swing', document.querySelectorAll('.nav button')[2]);
+    toast(`ดึงแผนเทรด ${sym} เข้าฟอร์ม Swing แล้ว`);
+  }
+
+  function submitCapital() {
+    const t = document.getElementById('capType').value;
+    const amt = Number(document.getElementById('capAmt').value);
+    callGas('recordSwingCapital', [t, amt, '']).then(res => {
+      if (res && res.ok) { toast('อัปเดตทุน Swing สำเร็จ'); loadDashboard(true); }
+      else toast((res && res.error) || 'ผิดพลาด');
+    }).catch(e => toast(e.message));
+  }
+
+  function runAiCheckSwing() {
+    const box = document.getElementById('swAiCheckResult');
+    const payload = {
+      symbol: document.getElementById('swSym').value,
+      strategy: document.getElementById('swStrat').value,
+      entryPrice: Number(document.getElementById('swEntry').value),
+      shares: Number(document.getElementById('swShares').value),
+      slPrice: Number(document.getElementById('swSl').value),
+      tp1Price: Number(document.getElementById('swTp1').value)
+    };
+    box.style.display = 'block';
+    box.innerHTML = '<div class="muted">AI กำลังตรวจแผนเทรด...</div>';
+    callGas('aiCheckSwingPlan', [payload]).then(res => {
+      box.innerHTML = res && res.text ? renderAiMarkdown(res.text) : '<span class="muted">ตรวจแผนไม่สำเร็จ</span>';
+    }).catch(err => {
+      box.innerHTML = `<span class="neg">Error: ${escHtml(err.message || err)}</span>`;
+    });
+  }
+
+  function submitOpenSwing() {
+    const payload = {
+      symbol: document.getElementById('swSym').value,
+      strategy: document.getElementById('swStrat').value,
+      thesisTag: document.getElementById('swTag').value,
+      entryPrice: Number(document.getElementById('swEntry').value),
+      shares: Number(document.getElementById('swShares').value),
+      slPrice: Number(document.getElementById('swSl').value),
+      tp1Price: Number(document.getElementById('swTp1').value),
+      tp2Price: Number(document.getElementById('swTp2').value),
+      entryReason: document.getElementById('swReason').value
+    };
+    callGas('openSwingTrade', [payload]).then(res => {
+      if (res && res.ok) { toast('เปิดไม้ Swing สำเร็จ'); loadDashboard(true); }
+      else toast((res && res.error) || 'เปิดไม้ไม่สำเร็จ');
+    }).catch(e => toast(e.message));
+  }
+
+  function promptCloseSwing(id, sym, curPx) {
+    const px = prompt(`ปิดไม้ ${sym} ที่ราคา USD เท่าไหร่?`, curPx);
+    if (!px) return;
+    callGas('closeSwingTrade', [id, Number(px), 'ปิดจากหน้าเว็บ']).then(res => {
+      if (res && res.ok) { toast(`ปิดไม้ ${sym} เรียบร้อย (PnL $${res.pnlUsd})`); loadDashboard(true); }
+      else toast((res && res.error) || 'ปิดไม้ไม่สำเร็จ');
+    }).catch(e => toast(e.message));
+  }
+
+  function runAiSingle() {
+    const sym = document.getElementById('aiSingleSym').value;
+    const box = document.getElementById('aiStockResult');
+    box.style.display = 'block'; box.innerHTML = '<div class="muted">กำลังวิเคราะห์...</div>';
+    callGas('aiAnalyzeSingleStock', [sym]).then(res => { box.innerHTML = renderAiMarkdown(res.text || 'ผิดพลาด'); }).catch(() => { box.innerHTML = '<span class="neg">เชื่อมต่อไม่สำเร็จ</span>'; });
+  }
+  function runAiCompare() {
+    const syms = document.getElementById('aiCmpSyms').value;
+    const box = document.getElementById('aiStockResult');
+    box.style.display = 'block'; box.innerHTML = '<div class="muted">กำลังเปรียบเทียบ...</div>';
+    callGas('aiCompareStocks', [syms]).then(res => { box.innerHTML = renderAiMarkdown(res.text || 'ผิดพลาด'); }).catch(() => { box.innerHTML = '<span class="neg">เชื่อมต่อไม่สำเร็จ</span>'; });
+  }
+  function refreshNews() {
+    toast('กำลังดึงข่าวใหม่...');
+    callGas('fetchAndSaveNews', []).then(res => { toast(`ดึงข่าวใหม่ ${res.count || 0} ข่าว`); loadDashboard(true); }).catch(() => toast('ดึงข่าวไม่สำเร็จ'));
+  }
+  function summarizeNews(sym, title) {
+    toast('AI กำลังสรุปข่าว...');
+    callGas('aiSummarizeNews', [sym, title, '']).then(res => { alert(`[AI สรุปข่าว ${sym}]\n\n${res.text}`); }).catch(() => toast('สรุปไม่สำเร็จ'));
+  }
+  function submitSettings() {
+    const cfg = {
+      goalThb: Number(document.getElementById('setGoal').value),
+      dcaBudgetThb: Number(document.getElementById('setDca').value),
+      swingRiskPct: Number(document.getElementById('setRisk').value),
+      minRR: Number(document.getElementById('setRR').value),
+      maxOpenPositions: Number(document.getElementById('setMaxOpen').value),
+      watchlist: document.getElementById('setWatch').value
+    };
+    callGas('saveSettings', [cfg]).then(res => {
+      if (res && res.ok) { toast('บันทึกการตั้งค่าแล้ว'); loadDashboard(true); }
+    }).catch(e => toast(e.message));
+  }
+
+  function setPortBotMood(mode) {
+    const tip = document.getElementById('pbTip');
+    const eyeL = document.getElementById('pbEyeL');
+    const eyeR = document.getElementById('pbEyeR');
+    const mouth = document.getElementById('pbMouth');
+    const cheekL = document.getElementById('pbCheekL');
+    const cheekR = document.getElementById('pbCheekR');
+    if (!eyeL || !eyeR || !mouth) return;
+
+    const palette = {
+      profit:  { color: '#34d399', mouth: 'M43 58 Q50 64 57 58', cheek: 0.45 },
+      loss:    { color: '#fb7185', mouth: 'M43 62 Q50 56 57 62', cheek: 0.85 },
+      neutral: { color: '#38bdf8', mouth: 'M44 60 L56 60',       cheek: 0.55 }
+    };
+    const p = palette[mode] || palette.neutral;
+    [tip, eyeL, eyeR].forEach(el => el && el.setAttribute('fill', p.color));
+    mouth.setAttribute('d', p.mouth);
+    mouth.setAttribute('stroke', p.color);
+    if (cheekL) cheekL.setAttribute('opacity', p.cheek);
+    if (cheekR) cheekR.setAttribute('opacity', p.cheek);
+  }
+
+  function autoSyncPortBot() {
+    if (gDash && gDash.summary) {
+      const u = Number(gDash.summary.unrealizedUsd || 0);
+      setPortBotMood(u < 0 ? 'loss' : (u > 0 ? 'profit' : 'neutral'));
+      return;
+    }
+    setPortBotMood('neutral');
+  }
+
+  function updateMarketCountdown() {
+    const badge = document.getElementById('mktBadge');
+    if (!badge) return;
+    try {
+      const now = new Date();
+      const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+      const day = ny.getDay();
+      const mins = ny.getHours() * 60 + ny.getMinutes();
+      const openMins = 9 * 60 + 30;
+      const closeMins = 16 * 60;
+      const isWeekday = day >= 1 && day <= 5;
+      const isOpen = isWeekday && mins >= openMins && mins < closeMins;
+
+      if (isOpen) {
+        const left = closeMins - mins;
+        badge.textContent = `● เปิด • ปิดใน ${Math.floor(left/60)}ช. ${left%60}น.`;
+        badge.className = 'pill open';
+      } else {
+        const target = new Date(ny);
+        if (isWeekday && mins < openMins) target.setHours(9, 30, 0, 0);
+        else {
+          const add = day === 5 ? 3 : (day === 6 ? 2 : 1);
+          target.setDate(target.getDate() + add);
+          target.setHours(9, 30, 0, 0);
+        }
+        const totalM = Math.max(0, Math.floor((target - ny) / 60000));
+        const d = Math.floor(totalM / 1440), h = Math.floor((totalM % 1440) / 60), m = totalM % 60;
+        badge.textContent = d > 0 ? `เปิดใน ${d}ว. ${h}ช.` : `เปิดใน ${h}ช. ${m}น.`;
+        badge.className = 'pill warn';
+      }
+    } catch (e) {}
+  }
+
+  const DCA_TARGETS = { NVDA: 50, AMZN: 30, GOOGL: 20 };
+
+  function calcAutoRebalanceDca(addUsd, holdings) {
+    const totalVal = holdings.reduce((s, h) => s + (h.valueUsd || 0), 0);
+    const totalAfter = totalVal + addUsd;
+    const items = holdings.map(h => {
+      const curPct = totalVal > 0 ? (h.valueUsd / totalVal) * 100 : 0;
+      const gap = Math.max(0, h.targetPct - curPct);
+      const redBoost = (h.pnlPct || 0) < 0 ? 1.25 : 1;
+      return { sym: h.sym, valueUsd: h.valueUsd, targetPct: h.targetPct, curPct, gap, score: gap * redBoost };
+    });
+    const scoreSum = items.reduce((s, x) => s + x.score, 0);
+    let alloc = items.map(x => ({
+      sym: x.sym,
+      add: scoreSum <= 0 ? addUsd * (x.targetPct / 100) : addUsd * (x.score / scoreSum),
+      curPct: x.curPct
+    }));
+    const cap = addUsd * 0.65;
+    let leftover = 0;
+    alloc = alloc.map(a => a.add > cap ? (leftover += a.add - cap, { sym: a.sym, add: cap, curPct: a.curPct }) : a);
+    if (leftover > 0) {
+      const tMap = Object.fromEntries(holdings.map(h => [h.sym, h.targetPct]));
+      const others = alloc.filter(a => a.add < cap);
+      const otherSum = others.reduce((s, a) => s + (tMap[a.sym] || 0), 0) || 1;
+      alloc = alloc.map(a => a.add >= cap ? a : { sym: a.sym, add: a.add + leftover * ((tMap[a.sym] || 0) / otherSum), curPct: a.curPct });
+    }
+    return alloc.map(a => {
+      const orig = holdings.find(h => h.sym === a.sym);
+      const afterPct = totalAfter > 0 ? (((orig.valueUsd || 0) + a.add) / totalAfter) * 100 : 0;
+      return { sym: a.sym, addUsd: +a.add.toFixed(2), beforePct: +a.curPct.toFixed(1), afterPct: +afterPct.toFixed(1), targetPct: orig.targetPct };
+    });
+  }
+
+  function getLiveHoldings() {
+    if (gDash && Array.isArray(gDash.positions) && gDash.positions.length) {
+      return gDash.positions.map(p => ({
+        sym: p.symbol, shares: Number(p.shares || 0), avg: Number(p.avgCost || 0),
+        price: Number(p.price || 0), valueUsd: Number(p.marketValueUsd || 0),
+        pnlPct: Number(p.pnlPct || 0), targetPct: DCA_TARGETS[p.symbol] || 0
+      }));
+    }
+    return [
+      { sym: 'NVDA',  shares: 1.6915236, avg: 174.6175, price: 141.83, valueUsd: 240,  pnlPct: -18.78, targetPct: 50 },
+      { sym: 'AMZN',  shares: 0.542947,  avg: 223.8396, price: 274.21, valueUsd: 149,  pnlPct: 22.5,   targetPct: 30 },
+      { sym: 'GOOGL', shares: 0.3403402, avg: 299.0218, price: 292.91, valueUsd: 99.5, pnlPct: -2.04,  targetPct: 20 }
+    ];
+  }
+
+  let dcaModalEl = null;
+  let dcaFloatBtn = null;
+
+  function ensureDcaModal() {
+    if (dcaModalEl) return dcaModalEl;
+    const modal = document.createElement('div');
+    modal.id = 'dcaSyncModal';
+    modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(9,5,20,0.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = `
+      <div style="width:100%;max-width:380px;background:#190f2e;border:1px solid rgba(251,113,133,0.45);border-radius:20px;padding:18px;color:#fff;font-family:inherit;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div><strong>🧮 จำลองซื้อถัว (DCA)</strong><div id="dcaMoodNote" style="font-size:11px;color:#fda4af;"></div></div>
+          <button id="dcaSyncClose" type="button" style="background:none;border:none;color:#f9a8d4;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <label>เลือกหุ้น</label>
+        <select id="dcaSyncTicker"><option value="NVDA">NVDA</option><option value="AMZN">AMZN</option><option value="GOOGL">GOOGL</option></select>
+        <div class="grid-2">
+          <div><label>หุ้นที่ถืออยู่</label><input id="dcaSyncShares" type="number" step="any"></div>
+          <div><label>ทุนเฉลี่ยเดิม ($)</label><input id="dcaSyncAvg" type="number" step="any"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>เงินเติมเพิ่ม ($)</label><input id="dcaSyncAddUsd" type="number" step="any" value="100"></div>
+          <div><label>ราคาซื้อถัว ($)</label><input id="dcaSyncPrice" type="number" step="any"></div>
+        </div>
+        <button id="dcaSyncCalc" type="button" class="btn btn-ai" style="width:100%;margin-top:12px;">🎯 ถัวตัวที่เลือก</button>
+        <button id="dcaRebalBtn" type="button" style="width:100%;margin-top:8px;padding:10px;border-radius:14px;border:1px solid rgba(52,211,153,0.55);background:rgba(16,185,129,0.18);color:#a7f3d0;font-weight:600;cursor:pointer;">⚖️ ถัวทั้งพอร์ต (50/30/20)</button>
+        <div id="dcaSyncOut" style="margin-top:12px;font-size:13px;line-height:1.65;color:#f3e8ff;"></div>
+      </div>`;
+    document.body.appendChild(modal);
+
+    modal.querySelector('#dcaSyncClose').addEventListener('click', () => { modal.style.display = 'none'; });
+    modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+    modal.querySelector('#dcaSyncTicker').addEventListener('change', e => fillDcaTicker(e.target.value));
+    modal.querySelector('#dcaSyncCalc').addEventListener('click', calcDcaSingle);
+    modal.querySelector('#dcaRebalBtn').addEventListener('click', () => {
+      const addUsd = parseFloat(modal.querySelector('#dcaSyncAddUsd').value) || 0;
+      const out = modal.querySelector('#dcaSyncOut');
+      if (addUsd <= 0) { out.textContent = 'กรอก "เงินเติมเพิ่ม ($)" ก่อนครับ'; return; }
+      const plan = calcAutoRebalanceDca(addUsd, getLiveHoldings());
+      out.innerHTML = `<div style="color:#6ee7b7;margin-bottom:4px;"><b>แผนถัวทั้งพอร์ต $${addUsd.toFixed(2)}</b></div>` +
+        plan.map(p => `• <b>${p.sym}</b>: +$${p.addUsd.toFixed(2)} (${p.beforePct}% → <b>${p.afterPct}%</b> / เป้า ${p.targetPct}%)`).join('<br>');
+    });
+
+    dcaModalEl = modal;
+    return modal;
+  }
+
+  function fillDcaTicker(sym) {
+    const m = ensureDcaModal();
+    const list = getLiveHoldings();
+    const h = list.find(x => x.sym === sym) || list[0];
+    m.querySelector('#dcaSyncTicker').value = h.sym;
+    m.querySelector('#dcaSyncShares').value = h.shares;
+    m.querySelector('#dcaSyncAvg').value = h.avg;
+    m.querySelector('#dcaSyncPrice').value = h.price;
+    calcDcaSingle();
+  }
+
+  function calcDcaSingle() {
+    const m = ensureDcaModal();
+    const sh = parseFloat(m.querySelector('#dcaSyncShares').value) || 0;
+    const avg = parseFloat(m.querySelector('#dcaSyncAvg').value) || 0;
+    const addUsd = parseFloat(m.querySelector('#dcaSyncAddUsd').value) || 0;
+    const px = parseFloat(m.querySelector('#dcaSyncPrice').value) || 0;
+    const out = m.querySelector('#dcaSyncOut');
+    if (sh <= 0 || avg <= 0 || addUsd <= 0 || px <= 0) { out.textContent = 'กรอกตัวเลขให้ครบทั้ง 4 ช่องครับ'; return; }
+    const addedSh = addUsd / px, totalSh = sh + addedSh, newAvg = (sh * avg + addUsd) / totalSh;
+    const pct = ((newAvg - px) / px) * 100;
+    out.innerHTML = `ซื้อเพิ่มได้ <b>${addedSh.toFixed(4)}</b> หุ้น (รวม ${totalSh.toFixed(4)})<br>ทุนเฉลี่ยใหม่: <b>$${newAvg.toFixed(2)}</b><br>ต้องขึ้นจากราคาถัว: <b>${pct>=0?'+':''}${pct.toFixed(1)}%</b> ถึงเท่าทุน`;
+  }
+
+  function openDcaFor(sym) {
+    const m = ensureDcaModal();
+    syncDcaFloatAndBadges();
+    fillDcaTicker(sym || 'NVDA');
+    m.style.display = 'flex';
+  }
+
+  function syncDcaFloatAndBadges() {
+    if (!dcaFloatBtn) {
+      dcaFloatBtn = document.createElement('button');
+      dcaFloatBtn.id = 'dcaSyncBtn';
+      dcaFloatBtn.type = 'button';
+      dcaFloatBtn.style.cssText = 'position:fixed;right:14px;bottom:84px;z-index:999;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);';
+      dcaFloatBtn.addEventListener('click', () => openDcaFor('NVDA'));
+      document.body.appendChild(dcaFloatBtn);
+    }
+
+    const eyeFill = (document.getElementById('pbEyeL')?.getAttribute('fill') || '').toLowerCase();
+    const isRed = eyeFill.includes('fb7185');
+    dcaFloatBtn.textContent = isRed ? '🚨 DCA ถัวด่วน' : '🧮 DCA';
+    dcaFloatBtn.style.background = isRed ? 'rgba(251,113,133,0.22)' : '#241342';
+    dcaFloatBtn.style.border = isRed ? '1px solid rgba(251,113,133,0.85)' : '1px solid rgba(192,132,252,0.55)';
+    dcaFloatBtn.style.color = isRed ? '#fecdd3' : '#f3e8ff';
+
+    if (dcaModalEl) {
+      const note = dcaModalEl.querySelector('#dcaMoodNote');
+      if (note) {
+        note.textContent = isRed ? 'หุ่นยนต์ติดแดง • ลองจำลองลดต้นทุนดูครับ' : 'พอร์ตปกติ • จำลองเติมไม้ได้ตามแผน';
+        note.style.color = isRed ? '#fda4af' : '#c4b5fd';
+      }
+    }
+
+    document.querySelectorAll('.red-bot-dca-btn').forEach(b => {
+      b.style.display = isRed ? 'inline-flex' : 'none';
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const apiIn = document.getElementById('apiUrlInput');
+    if (apiIn && API_URL) apiIn.value = API_URL;
+
+    const pBtn = document.getElementById('privacyToggleBtn');
+    if (pBtn) {
+      pBtn.addEventListener('click', () => {
+        gPrivacyHidden = !gPrivacyHidden;
+        try { localStorage.setItem('my_us_port_privacy', gPrivacyHidden ? '1' : '0'); } catch (e) {}
+        applyPrivacyUI();
+      });
+    }
+    applyPrivacyUI();
+    updateMarketCountdown();
+    syncDcaFloatAndBadges();
+    loadDashboard(false);
+    setInterval(updateMarketCountdown, 30000);
   });
 </script>
 </body>
