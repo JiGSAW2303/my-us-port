@@ -872,17 +872,18 @@
     }).join('');
     document.getElementById('swJournalList').innerHTML = jHtml || '<div class="muted">ยังไม่มีรายการ</div>';
 
-    const nHtml = (d.news || []).map(n => `
+    const nHtml = (d.news || []).map((n, idx) => `
       <div class="row-item">
         <div class="flex-between">
           <span style="display:flex; align-items:center; gap:6px;">
-            <strong>${n.Symbol}</strong>
-            <span class="pill ${n.Sentiment==='GOOD'?'good':(n.Sentiment==='BAD'?'bad':'')}" style="padding:1px 7px; font-size:0.68rem;">${n.Sentiment}</span>
+            <strong>${escHtml(n.Symbol)}</strong>
+            <span class="pill ${n.Sentiment==='GOOD'?'good':(n.Sentiment==='BAD'?'bad':'')}" style="padding:1px 7px; font-size:0.68rem;">${escHtml(n.Sentiment)}</span>
           </span>
-          <span class="dim num" style="font-size:0.72rem;">${n.Time}</span>
+          <span class="dim num" style="font-size:0.72rem;">${escHtml(n.Time)}</span>
         </div>
-        <div style="margin:6px 0; font-size:0.86rem;">${n.Title}</div>
-        <button class="btn btn-ghost btn-sm" onclick="summarizeNews('${n.Symbol}', ${JSON.stringify(n.Title).replace(/"/g, '&quot;')})">✨ AI สรุปข่าว</button>
+        <div style="margin:6px 0; font-size:0.86rem;">${escHtml(n.Title)}</div>
+        <button class="btn btn-ghost btn-sm" onclick="summarizeNewsByIndex(${idx})">✨ AI สรุปข่าว</button>
+        <div id="news-ai-${idx}" class="ai-box" style="display:none; margin-top:8px;"></div>
       </div>`).join('');
     document.getElementById('newsList').innerHTML = nHtml || '<div class="muted">ยังไม่มีข่าว</div>';
 
@@ -1072,9 +1073,24 @@
     toast('กำลังดึงข่าวใหม่...');
     callGas('fetchAndSaveNews', []).then(res => { toast(`ดึงข่าวใหม่ ${res.count || 0} ข่าว`); loadDashboard(true); }).catch(() => toast('ดึงข่าวไม่สำเร็จ'));
   }
-  function summarizeNews(sym, title) {
-    toast('AI กำลังสรุปข่าว...');
-    callGas('aiSummarizeNews', [sym, title, '']).then(res => { alert(`[AI สรุปข่าว ${sym}]\n\n${res.text}`); }).catch(() => toast('สรุปไม่สำเร็จ'));
+  function summarizeNewsByIndex(idx) {
+    const n = (gDash && gDash.news) ? gDash.news[idx] : null;
+    if (!n) { toast('ไม่พบข้อมูลข่าวนี้'); return; }
+    const box = document.getElementById('news-ai-' + idx);
+    if (box) {
+      box.style.display = 'block';
+      box.innerHTML = '<div class="muted">✨ AI กำลังสรุปข่าว...</div>';
+    }
+    callGas('aiSummarizeNews', [n.Symbol, n.Title, n.Url || '']).then(res => {
+      if (box) {
+        box.innerHTML = res && res.text ? renderAiMarkdown(res.text) : '<span class="muted">สรุปข่าวไม่สำเร็จ</span>';
+      } else {
+        alert(`[AI สรุปข่าว ${n.Symbol}]\n\n${res.text}`);
+      }
+    }).catch(() => {
+      if (box) box.innerHTML = '<span class="neg">เชื่อมต่อ AI ไม่สำเร็จ ลองกดอีกครั้งครับ</span>';
+      else toast('สรุปไม่สำเร็จ');
+    });
   }
   function submitSettings() {
     const cfg = {
