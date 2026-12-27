@@ -1282,17 +1282,27 @@
     m.style.display = 'flex';
   }
 
-  function syncDcaFloatAndBadges() {
-    if (!dcaFloatBtn) {
-      dcaFloatBtn = document.createElement('button');
-      dcaFloatBtn.id = 'dcaSyncBtn';
-      dcaFloatBtn.type = 'button';
-      dcaFloatBtn.style.cssText = 'position:fixed;right:14px;bottom:102px;z-index:999;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);';
-      dcaFloatBtn.addEventListener('click', () => openDcaFor('NVDA'));
-      document.body.appendChild(dcaFloatBtn);
-      const isDashActive = document.getElementById('page-dash')?.classList.contains('active');
-    dcaFloatBtn.style.display = isDashActive ? 'inline-flex' : 'none';
+ function syncDcaFloatAndBadges() {
+    // ซ่อนปุ่มลอย DCA ถัวด่วนออกถาวร (เหลือเฉพาะปุ่มในแถวหุ้นที่ติดลบ)
+    const oldBtn = document.getElementById('dcaSyncBtn');
+    if (oldBtn) oldBtn.remove();
+    if (dcaFloatBtn) dcaFloatBtn.style.display = 'none';
+
+    const eyeFill = (document.getElementById('pbEyeL')?.getAttribute('fill') || '').toLowerCase();
+    const isRed = eyeFill.includes('fb7185');
+
+    if (dcaModalEl) {
+      const note = dcaModalEl.querySelector('#dcaMoodNote');
+      if (note) {
+        note.textContent = isRed ? 'หุ่นยนต์ติดแดง • ลองจำลองลดต้นทุนดูครับ' : 'พอร์ตปกติ • จำลองเติมไม้ได้ตามแผน';
+        note.style.color = isRed ? '#fda4af' : '#c4b5fd';
+      }
     }
+
+    document.querySelectorAll('.red-bot-dca-btn').forEach(b => {
+      b.style.display = isRed ? 'inline-flex' : 'none';
+    });
+  }
 
     const eyeFill = (document.getElementById('pbEyeL')?.getAttribute('fill') || '').toLowerCase();
     const isRed = eyeFill.includes('fb7185');
