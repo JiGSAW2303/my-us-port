@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>My US Port</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #131922;
+      --surface-2: #1a222e;
+      --border: #232d3b;
+      --text: #f3f6fa;
+      --muted: #8b98a9;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans Thai', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      overscroll-behavior-y: contain;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 15, 20, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+    .refresh-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 6px 12px;
+      font-size: 0.78rem; font-weight: 500; cursor: pointer;
+    }
+
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .label { font-size: 0.78rem; color: var(--muted); }
+    .total-val { font-size: 2.2rem; font-weight: 700; margin: 6px 0 4px; letter-spacing: -0.03em; }
+    .sub-val { font-size: 0.82rem; color: var(--muted); }
+
+    .pnl-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 600;
+    }
+    .badge.pos { background: var(--green-bg); color: var(--green); }
+    .badge.neg { background: var(--red-bg); color: var(--red); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+
+    .stock-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-top: 1px solid var(--border);
+    }
+    .stock-row:first-of-type { border-top: none; padding-top: 2px; }
+    .stock-row:last-of-type { padding-bottom: 2px; }
+    .sym { font-weight: 700; font-size: 0.96rem; }
+    .meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .right { text-align: right; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 11px;
+      font-family: inherit; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+    }
+    .btn-primary { background: var(--text); color: #0b0f14; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    input, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 0.88rem; margin-top: 4px; margin-bottom: 10px;
+    }
+
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(19, 25, 34, 0.94);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+    }
+    .nav button {
+      background: none; border: none; color: var(--muted);
+      font-family: inherit; font-size: 0.72rem; font-weight: 500;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .nav button.active { color: var(--text); font-weight: 600; }
+    .nav svg { width: 20px; height: 20px; }
+
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 16px; border-radius: 99px; font-size: 0.8rem;
+      display: none; z-index: 50;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div class="topbar">
+  <div class="brand">My US Port</div>
+  <button class="refresh-btn" onclick="loadData()">รีเฟรช</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1: HOME -->
+  <div id="tab-home" class="page active">
+    <div class="hero">
+      <div class="label">มูลค่าพอร์ตหลัก</div>
+      <div id="totalThb" class="total-val">฿0</div>
+      <div id="totalSub" class="sub-val">$0.00 • FX -</div>
+      <div class="pnl-row">
+        <span id="unrealBadge" class="badge neg">$0.00 (0%)</span>
+        <span id="mktState" class="label">กำลังโหลด...</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>หุ้นหลัก (50 / 30 / 20)</span>
+        <span class="label" id="dcaLabel">DCA ฿1,200</span>
+      </div>
+      <div id="posList"><div class="label">กำลังดึงข้อมูล...</div></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="switchTab('more', document.querySelectorAll('.nav button')[2])">+ บันทึกซื้อ / ขาย</button>
+  </div>
+
+  <!-- TAB 2: RADAR -->
+  <div id="tab-radar" class="page">
+    <div class="card">
+      <div class="card-title">
+        <span>เรดาร์ Swing</span>
+        <button class="refresh-btn" onclick="loadRadar()">สแกน</button>
+      </div>
+      <div id="radarList"><div class="label">กด "สแกน" เพื่อดูหุ้นน่าสนใจ</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: MORE -->
+  <div id="tab-more" class="page">
+    <div class="card">
+      <div class="card-title">บันทึกซื้อ / ขาย</div>
+      <select id="txSym">
+        <option value="NVDA">NVDA</option>
+        <option value="AMZN">AMZN</option>
+        <option value="GOOGL">GOOGL</option>
+      </select>
+      <select id="txType">
+        <option value="BUY">ซื้อ (BUY)</option>
+        <option value="SELL">ขาย (SELL)</option>
+      </select>
+      <input id="txShares" type="number" step="any" placeholder="จำนวนหุ้น" />
+      <input id="txPrice" type="number" step="any" placeholder="ราคา (USD)" />
+      <button class="btn btn-primary" onclick="submitTx()">บันทึกรายการ</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">การตั้งค่าการเชื่อมต่อ</div>
+      <div class="label">Apps Script API URL</div>
+      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button class="btn btn-ghost" onclick="saveApiUrl()">บันทึกลิงก์ API</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="switchTab('home', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+    <span>พอร์ต</span>
+  </button>
+  <button onclick="switchTab('radar', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M16.2 7.8l-2 6.3-6.4 2.1 2-6.3z"/></svg>
+    <span>เรดาร์</span>
+  </button>
+  <button onclick="switchTab('more', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    <span>เพิ่มเติม</span>
+  </button>
+</div>
+
+<script>
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwevpBy20KF9zxG8zJAu0wD_h89jOTxK-O0YJdw0oHB6uMeKZIdyOUcTuipkrXGfYAUBw/exec'; // วางลิงก์ Deploy ของ Google Apps Script ตรงนี้
+  let API_URL = localStorage.getItem('my_us_port_api') || DEFAULT_API_URL;
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2800);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function saveApiUrl() {
+    const v = document.getElementById('apiUrlInput').value.trim();
+    if (!v) return;
+    API_URL = v;
+    localStorage.setItem('my_us_port_api', v);
+    toast('บันทึกลิงก์ API แล้ว');
+    loadData();
+  }
+
+  async function loadData() {
+    if (!API_URL || API_URL === 'YOUR_WEB_APP_URL') {
+      document.getElementById('mktState').textContent = 'ยังไม่ได้ใส่ลิงก์ API';
+      document.getElementById('posList').innerHTML = '<div class="label">ไปที่แท็บ "เพิ่มเติม" เพื่อวางลิงก์ Apps Script API ครับ</div>';
+      return;
+    }
+    try {
+      const res = await fetch(`${API_URL}?action=dashboard`);
+      const d = await res.json();
+      if (!d || !d.ok) { toast('ดึงข้อมูลไม่สำเร็จ'); return; }
+
+      const s = d.summary || {};
+      document.getElementById('totalThb').textContent = '฿' + Math.round(s.totalThb || 0).toLocaleString('th-TH');
+      document.getElementById('totalSub').textContent = `$${Number(s.totalUsd || 0).toFixed(2)} • FX ${d.fx || '-'}`;
+      const isPos = Number(s.unrealizedUsd || 0) >= 0;
+      const badge = document.getElementById('unrealBadge');
+      badge.className = 'badge ' + (isPos ? 'pos' : 'neg');
+      badge.textContent = `${isPos ? '+' : ''}$${Number(s.unrealizedUsd || 0).toFixed(2)} (${isPos ? '+' : ''}${s.unrealizedPct || 0}%)`;
+      document.getElementById('mktState').textContent = (d.market_status && d.market_status.label) || '';
+      document.getElementById('dcaLabel').textContent = `DCA ฿${(d.dcaBudgetThb || 1200).toLocaleString('th-TH')}`;
+
+      document.getElementById('posList').innerHTML = (d.positions || []).map(p => `
+        <div class="stock-row">
+          <div>
+            <div class="sym">${p.symbol}</div>
+            <div class="meta">${p.shares} หุ้น • ทุน $${p.avgCost} • สด $${p.price}</div>
+          </div>
+          <div class="right">
+            <div class="${p.pnlUsd >= 0 ? 'pos' : 'neg'}" style="font-weight:600;">${p.pnlUsd >= 0 ? '+' : ''}$${Number(p.pnlUsd).toFixed(2)}</div>
+            <div class="meta ${p.pnlUsd >= 0 ? 'pos' : 'neg'}">${p.pnlPct >= 0 ? '+' : ''}${p.pnlPct}%</div>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      toast('เชื่อมต่อ API ไม่ได้');
+    }
+  }
+
+  async function loadRadar() {
+    if (!API_URL || API_URL === 'YOUR_WEB_APP_URL') { toast('กรุณาใส่ลิงก์ API ก่อน'); return; }
+    document.getElementById('radarList').innerHTML = '<div class="label">กำลังสแกน...</div>';
+    try {
+      const res = await fetch(`${API_URL}?action=radar`);
+      const r = await res.json();
+      const list = (r && r.balanced) || [];
+      document.getElementById('radarList').innerHTML = list.map(x => `
+        <div class="stock-row">
+          <div>
+            <div class="sym">${x.symbol} <span class="label">Score ${x.score}</span></div>
+            <div class="meta">เข้า $${x.entry} • SL $${x.sl} • TP1 $${x.tp1}</div>
+          </div>
+          <div class="right"><span class="badge ${x.canOpen ? 'pos' : 'neg'}">${x.thStatus}</span></div>
+        </div>
+      `).join('') || '<div class="label">ไม่พบสัญญาณ</div>';
+    } catch (e) {
+      toast('สแกนไม่สำเร็จ');
+    }
+  }
+
+  async function submitTx() {
+    if (!API_URL || API_URL === 'YOUR_WEB_APP_URL') { toast('กรุณาใส่ลิงก์ API ก่อน'); return; }
+    const payload = {
+      action: 'tx',
+      symbol: document.getElementById('txSym').value,
+      type: document.getElementById('txType').value,
+      shares: Number(document.getElementById('txShares').value),
+      price: Number(document.getElementById('txPrice').value)
+    };
+    try {
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const d = await res.json();
+      if (d && d.ok) { toast('บันทึกสำเร็จ'); loadData(); switchTab('home', document.querySelectorAll('.nav button')[0]); }
+      else toast(d.error || 'บันทึกไม่สำเร็จ');
+    } catch (e) {
+      toast('ส่งข้อมูลไม่สำเร็จ');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (API_URL && API_URL !== 'YOUR_WEB_APP_URL') document.getElementById('apiUrlInput').value = API_URL;
+    loadData();
+  });
+</script>
+</body>
+</html>
