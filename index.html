@@ -1073,25 +1073,80 @@
     toast('กำลังดึงข่าวใหม่...');
     callGas('fetchAndSaveNews', []).then(res => { toast(`ดึงข่าวใหม่ ${res.count || 0} ข่าว`); loadDashboard(true); }).catch(() => toast('ดึงข่าวไม่สำเร็จ'));
   }
+
+  function normalizeSentimentCode(val) {
+    const s = String(val || '').toUpperCase();
+    if (s.includes('GOOD') || s.includes('BULL') || s.includes('ดี') || s.includes('บวก')) return 'GOOD';
+    if (s.includes('BAD') || s.includes('BEAR') || s.includes('ไม่ดี') || s.includes('ลบ')) return 'BAD';
+    return 'NEUTRAL';
+  }
+
+  function getAnalystBadgeHtml(val, prefix) {
+    const code = normalizeSentimentCode(val);
+    const map = {
+      GOOD:    { cls: 'good', text: 'ดี (Bullish)' },
+      BAD:     { cls: 'bad',  text: 'ไม่ดี (Bearish)' },
+      NEUTRAL: { cls: 'info', text: 'กลางๆ (Neutral)' }
+    };
+    const m = map[code] || map.NEUTRAL;
+    return `<span class="pill ${m.cls}">${escHtml(prefix)}: ${m.text}</span>`;
+  }
+
+  function extractAnalystVerdict(text, fallbackCode) {
+    const t = String(text || '');
+    if (/ไม่ดี|เชิงลบ|แง่ลบ|bearish|bad/i.test(t) && !/ไม่มีผลกระทบ|ไม่ได้แย่/.test(t)) {
+      return { code: 'BAD', label: 'ไม่ดี' };
+    }
+    if (/ข่าวดี|เชิงบวก|แง่บวก|bullish|good/i.test(t)) {
+      return { code: 'GOOD', label: 'ดี' };
+    }
+    if (/กลางๆ|neutral/i.test(t)) {
+      return { code: 'NEUTRAL', label: 'กลางๆ' };
+    }
+    const fb = normalizeSentimentCode(fallbackCode);
+    return { code: fb, label: fb === 'GOOD' ? 'ดี' : (fb === 'BAD' ? 'ไม่ดี' : 'กลางๆ') };
+  }
+
   function summarizeNewsByIndex(idx) {
     const n = (gDash && gDash.news) ? gDash.news[idx] : null;
     if (!n) { toast('ไม่พบข้อมูลข่าวนี้'); return; }
     const box = document.getElementById('news-ai-' + idx);
     if (box) {
       box.style.display = 'block';
-      box.innerHTML = '<div class="muted">✨ AI กำลังสรุปข่าว...</div>';
+      box.innerHTML = '<div class="muted">✨ AI กำลังสรุปข่าว + ประเมินมุมมองนักวิเคราะห์...</div>';
     }
-    callGas('aiSummarizeNews', [n.Symbol, n.Title, n.Url || '']).then(res => {
-      if (box) {
-        box.innerHTML = res && res.text ? renderAiMarkdown(res.text) : '<span class="muted">สรุปข่าวไม่สำเร็จ</span>';
-      } else {
-        alert(`[AI สรุปข่าว ${n.Symbol}]\n\n${res.text}`);
+
+    const rawSent = String(n.Sentiment || 'NEUTRAL').toUpperCase();
+    const tagBadge = getAnalystBadgeHtml(n.AnalystView || n.Analyst_Sentiment || rawSent, 'ป้ายข่าว');
+
+    callGas('aiSummarizeNews', [n.Symbol, n.Title, n.Url || '', rawSent]).then(res => {
+      if (!box) return;
+      const aiText = (res && res.text) ? String(res.text) : '';
+      if (!aiText) {
+        box.innerHTML = '<span class="muted">สรุปข่าวไม่สำเร็จ</span>';
+        return;
       }
+
+      const aiView = extractAnalystVerdict(aiText, rawSent);
+      const aiBadge = getAnalystBadgeHtml(aiView.code, 'AI ประเมิน');
+      const mismatchNote = (rawSent !== aiView.code)
+        ? `<div class="dim" style="margin-top:6px; color:#fbbf24;">⚠ ป้ายข่าวเดิม (${escHtml(rawSent)}) ไม่ตรงกับที่ AI ประเมิน (${escHtml(aiView.label)})</div>`
+        : '';
+
+      box.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          ${tagBadge}
+          ${aiBadge}
+        </div>
+        ${renderAiMarkdown(aiText)}
+        ${mismatchNote}
+      `;
     }).catch(() => {
       if (box) box.innerHTML = '<span class="neg">เชื่อมต่อ AI ไม่สำเร็จ ลองกดอีกครั้งครับ</span>';
       else toast('สรุปไม่สำเร็จ');
     });
   }
+
   function submitSettings() {
     const cfg = {
       goalThb: Number(document.getElementById('setGoal').value),
@@ -1297,7 +1352,6 @@
   }
 
   function syncDcaFloatAndBadges() {
-    // ซ่อนปุ่มลอย DCA ถัวด่วนออกถาวร (เหลือเฉพาะปุ่มในแถวหุ้นที่ติดลบ)
     const oldBtn = document.getElementById('dcaSyncBtn');
     if (oldBtn) oldBtn.remove();
     if (dcaFloatBtn) dcaFloatBtn.style.display = 'none';
