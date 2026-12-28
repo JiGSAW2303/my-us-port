@@ -253,8 +253,11 @@
     <div class="brand-logo" aria-label="logo">🐱</div>
     <span>My US Port</span>
   </div>
-  <div style="display:flex; gap:8px; align-items:center;">
+  <div style="display:flex; gap:6px; align-items:center;">
     <span id="mktBadge" class="pill">กำลังโหลด...</span>
+    <button class="icon-btn" onclick="showPage('settings', null)" aria-label="ตั้งค่า" title="ตั้งค่าระบบ">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
     <button class="icon-btn" onclick="loadDashboard(true)" aria-label="รีเฟรช">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
     </button>
@@ -540,7 +543,7 @@
     </div>
   </div>
 
-  <!-- PAGE 4: NEWS & SETTINGS -->
+  <!-- PAGE 4: NEWS ONLY -->
   <div id="page-news" class="page">
     <div class="card">
       <div class="card-title">
@@ -549,9 +552,15 @@
       </div>
       <div id="newsList" class="muted">กำลังโหลดข่าว...</div>
     </div>
+  </div>
 
+  <!-- PAGE 5: SETTINGS (เข้าผ่านไอคอน ⚙️ มุมขวาบน) -->
+  <div id="page-settings" class="page">
     <div class="card">
-      <div class="card-title"><span>⚙️ ตั้งค่าระบบ</span></div>
+      <div class="card-title">
+        <span>⚙️ ตั้งค่าระบบ</span>
+        <button class="btn btn-sm btn-ghost" onclick="showPage('dash', document.querySelectorAll('.nav button')[0])">← กลับหน้าหลัก</button>
+      </div>
       <div class="grid-2">
         <div><label>เป้าหมายพอร์ต (THB)</label><input id="setGoal" type="number" /></div>
         <div><label>งบ DCA ต่อรอบ (THB)</label><input id="setDca" type="number" /></div>
@@ -573,10 +582,10 @@
         <div><label>สมดุล</label><select id="setBal"><option value="true">เปิด</option><option value="false">ปิด</option></select></div>
       </div>
       <label>API Key / Telegram (เว้นว่าง = ใช้ค่าเดิม)</label>
-      <input id="setFinnhub" type="password" autocomplete="new-password" placeholder="Finnhub" />
-      <input id="setGemini" type="password" autocomplete="new-password" placeholder="Gemini" />
-      <input id="setTgToken" type="password" autocomplete="new-password" placeholder="Telegram Token" />
-      <input id="setTgChat" type="password" autocomplete="new-password" placeholder="Telegram Chat ID" />
+      <input id="setFinnhub" type="password" autocomplete="new-password" placeholder="Finnhub" style="margin-bottom:8px;" />
+      <input id="setGemini" type="password" autocomplete="new-password" placeholder="Gemini" style="margin-bottom:8px;" />
+      <input id="setTgToken" type="password" autocomplete="new-password" placeholder="Telegram Token" style="margin-bottom:8px;" />
+      <input id="setTgChat" type="password" autocomplete="new-password" placeholder="Telegram Chat ID" style="margin-bottom:8px;" />
       <input id="setTgSecret" type="password" autocomplete="new-password" placeholder="Telegram Webhook Secret" />
       <button class="btn btn-ai" style="width:100%; margin-top:14px;" onclick="submitSettings()">บันทึกการตั้งค่า</button>
     </div>
@@ -599,7 +608,7 @@
   </button>
   <button onclick="showPage('news', this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
-    <span>ข่าว/ตั้งค่า</span>
+    <span>ข่าว</span>
   </button>
 </div>
 
@@ -1323,7 +1332,6 @@
   }
 
   let dcaModalEl = null;
-  let dcaFloatBtn = null;
 
   function ensureDcaModal() {
     if (dcaModalEl) return dcaModalEl;
