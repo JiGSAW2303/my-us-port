@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -1401,24 +1402,8 @@
   }
 
   function syncDcaFloatAndBadges() {
-    if (!dcaFloatBtn) {
-      dcaFloatBtn = document.createElement('button');
-      dcaFloatBtn.id = 'dcaSyncBtn';
-      dcaFloatBtn.type = 'button';
-      dcaFloatBtn.style.cssText = 'position:fixed;right:14px;bottom:84px;z-index:999;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);';
-      dcaFloatBtn.addEventListener('click', () => openDcaFor('NVDA'));
-      document.body.appendChild(dcaFloatBtn);
-    }
-
-    const dashActive = document.getElementById('page-dash')?.classList.contains('active');
-    dcaFloatBtn.style.display = dashActive ? 'inline-flex' : 'none';
-
     const eyeFill = (document.getElementById('pbEyeL')?.getAttribute('fill') || '').toLowerCase();
     const isRed = eyeFill.includes('fb7185');
-    dcaFloatBtn.textContent = isRed ? '🚨 DCA ถัวด่วน' : '🧮 DCA';
-    dcaFloatBtn.style.background = isRed ? 'rgba(251,113,133,0.22)' : '#241342';
-    dcaFloatBtn.style.border = isRed ? '1px solid rgba(251,113,133,0.85)' : '1px solid rgba(192,132,252,0.55)';
-    dcaFloatBtn.style.color = isRed ? '#fecdd3' : '#f3e8ff';
 
     if (dcaModalEl) {
       const note = dcaModalEl.querySelector('#dcaMoodNote');
@@ -1455,3 +1440,4 @@
 </script>
 </body>
 </html>
+```
