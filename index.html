@@ -603,7 +603,7 @@
 </div>
 
 <script>
-  const API_URL = '';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwevpBy20KF9zxG8zJAu0wD_h89jOTxK-O0YJdw0oHB6uMeKZIdyOUcTuipkrXGfYAUBw/exec';
   const WRITE_FNS = ['recordTransaction', 'recordSwingCapital', 'openSwingTrade', 'closeSwingTrade'];
   const busy = {};
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) {} return v || ''; }
@@ -750,9 +750,20 @@
   }
 
   function loadDashboard(force, quiet) {
+    if (!force && !gDash) {
+      try {
+        const cached = localStorage.getItem('usport_dash_cache');
+        if (cached) {
+          gDash = JSON.parse(cached);
+          renderDashboard(gDash);
+        }
+      } catch (e) {}
+    }
+
     server().withSuccessHandler(res => {
       if (!res || !res.ok) { toast('โหลดข้อมูลไม่สำเร็จ: ' + (res && res.error)); return; }
       gDash = res;
+      try { localStorage.setItem('usport_dash_cache', JSON.stringify(res)); } catch (e) {}
       renderDashboard(res);
     }).withFailureHandler(err => toast('Error: ' + (err && err.message ? err.message : err))).getDashboardData(!!force);
 
