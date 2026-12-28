@@ -274,6 +274,25 @@
   </div>
 </div>
 
+<div id="newsAiModal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(9,5,20,0.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="width:100%;max-width:420px;max-height:85vh;overflow-y:auto;background:linear-gradient(160deg,#1f1338 0%,#120b24 100%);border:1px solid var(--border-strong);border-radius:24px;padding:20px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.7);">
+    <div class="flex-between" style="margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:1rem;font-weight:700;">✨ AI สรุปข่าว</span>
+        <span id="newsAiSym" class="pill info" style="font-weight:700;">-</span>
+        <span id="newsAiSent" class="pill">-</span>
+      </div>
+      <button type="button" onclick="document.getElementById('newsAiModal').style.display='none'" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#f5d0fe;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;">✕</button>
+    </div>
+    <div id="newsAiTitle" style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);"></div>
+    <div id="newsAiBody" style="font-size:0.86rem;line-height:1.6;"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <a id="newsAiLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-flex" style="display:none;text-decoration:none;">อ่านข่าวเต็ม ↗</a>
+      <button type="button" class="btn btn-ai btn-flex" onclick="document.getElementById('newsAiModal').style.display='none'">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
+
 <div class="container">
   <!-- PAGE 1: DASHBOARD -->
   <div id="page-dash" class="page active">
@@ -584,7 +603,7 @@
 </div>
 
 <script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwevpBy20KF9zxG8zJAu0wD_h89jOTxK-O0YJdw0oHB6uMeKZIdyOUcTuipkrXGfYAUBw/exec';
+  const API_URL = '';
   const WRITE_FNS = ['recordTransaction', 'recordSwingCapital', 'openSwingTrade', 'closeSwingTrade'];
   const busy = {};
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) {} return v || ''; }
@@ -707,6 +726,7 @@
     if (target) target.classList.add('active');
     document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
+    if (typeof syncDcaFloatAndBadges === 'function') syncDcaFloatAndBadges();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'radar' && !gRadar) runRadar(false);
   }
@@ -909,19 +929,26 @@
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <strong>${j.Symbol}</strong>
               <span class="pill ${isOpen ? 'info' : ''}" style="padding:1px 7px; font-size:0.68rem;">${j.Status}</span>
-              <span class="pill" style="padding:1px 7px; font-size:0.68rem;">${j.Thesis_Tag || 'ทั่วไป'}</span>
+              <span class="dim" style="font-size:0.72rem;">${j.Thesis_Tag || j.Strategy || ''}</span>
             </div>
-            <div class="dim num" style="margin-top:3px;">เข้า $${j.Entry_Price} • ${j.Shares} หุ้น • SL $${j.SL_Price} • TP1 $${j.TP1_Price}</div>
+            <div class="dim num">${j.Shares} หุ้น • เข้า $${j.Entry_Price} • SL $${j.SL_Price} • TP1 $${j.TP1_Price}</div>
           </div>
           <div style="text-align:right;">
-            <div class="${pnl>=0?'pos':'neg'} num" style="font-weight:700;">${fmtUsd(pnl)}</div>
-            ${isOpen ? `<button class="btn btn-red btn-sm" style="margin-top:4px;" onclick="promptCloseSwing('${j.Trade_ID}','${j.Symbol}',${j.curPrice||j.Entry_Price})">ปิดไม้</button>` : ''}
+            <div class="${pnl >= 0 ? 'pos' : 'neg'} num" style="font-weight:700; font-size:0.88rem;">${fmtUsd(pnl)}</div>
+            ${isOpen ? `<button class="btn btn-sm btn-ghost" style="margin-top:4px; padding:3px 8px; font-size:0.7rem;" onclick="promptCloseSwing('${j.Trade_ID}','${j.Symbol}',${j.curPrice || j.Entry_Price})">ปิดไม้</button>` : `<div class="dim num" style="font-size:0.7rem;">R: ${j.R_Multiple || 0}</div>`}
           </div>
         </div>`;
     }).join('');
     document.getElementById('swJournalList').innerHTML = jHtml || '<div class="muted">ยังไม่มีรายการ</div>';
 
-    const nHtml = (d.news || []).map(n => `
+    const nHtml = (d.news || []).map(n => {
+      const rawNote = String(n.Note || '');
+      const urlMatch = rawNote.match(/https?:\/\/\S+/);
+      const newsUrl = urlMatch ? urlMatch[0] : '';
+      const metaText = rawNote.replace(/https?:\/\/\S+/, '').replace(/•\s*$/,'').trim();
+      const safeTitleArg = JSON.stringify(n.Title || '').replace(/"/g, '&quot;');
+      const safeUrlArg = JSON.stringify(newsUrl).replace(/"/g, '&quot;');
+      return `
       <div class="row-item">
         <div class="flex-between">
           <span style="display:flex; align-items:center; gap:6px;">
@@ -930,23 +957,68 @@
           </span>
           <span class="dim num" style="font-size:0.72rem;">${n.Time}</span>
         </div>
-        <div style="margin:6px 0; font-size:0.86rem;">${n.Title}</div>
-        <button class="btn btn-ghost btn-sm" onclick="summarizeNews('${n.Symbol}', ${JSON.stringify(n.Title).replace(/"/g, '&quot;')}, '${n.Sentiment || 'NEUTRAL'}')">✨ AI สรุปข่าว</button>
-      </div>`).join('');
+        <div style="margin:6px 0 4px; font-size:0.88rem; line-height:1.45;">${n.Title}</div>
+        ${metaText ? `<div class="dim" style="font-size:0.72rem; margin-bottom:8px;">${escHtml(metaText)}</div>` : ''}
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ai btn-sm" onclick="summarizeNews('${n.Symbol}', ${safeTitleArg}, '${n.Sentiment || 'NEUTRAL'}', ${safeUrlArg})">✨ AI สรุปข่าว</button>
+          ${newsUrl ? `<a class="btn btn-ghost btn-sm" href="${escHtml(newsUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">อ่านข่าวเต็ม ↗</a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
     document.getElementById('newsList').innerHTML = nHtml || '<div class="muted">ยังไม่มีข่าว</div>';
 
-    const pts = (d.history || []).map(x => x.Total_THB);
-    const lo = Math.min(...pts), span = (Math.max(...pts) - lo) || 1;
-    document.getElementById('histChart').innerHTML = pts.length > 1
-      ? `<svg viewBox="0 0 300 90" style="width:100%"><polyline fill="none" stroke="#c084fc" stroke-width="2" points="${pts.map((v, i) => `${(i * 300 / (pts.length - 1)).toFixed(1)},${(85 - (v - lo) / span * 80).toFixed(1)}`).join(' ')}"/></svg><div class="dim">ต่ำสุด ${fmtThb(lo)} • สูงสุด ${fmtThb(lo + span)} (รวมผลของการเติมเงิน)</div>`
-      : 'ต้องมีข้อมูลอย่างน้อย 2 วัน';
-    const tx = d.txHistory || [];
-    document.getElementById('txList').innerHTML = tx.length
-      ? `<table><tr><th>วันที่</th><th>หุ้น</th><th>ฝั่ง</th><th>จำนวน</th><th>ราคา</th><th>บาท</th></tr>${tx.map(t => `<tr><td>${String(t.Date).slice(0, 10)}</td><td>${t.Symbol}</td><td>${t.Side}</td><td class="num">${t.Shares}</td><td class="num">${fmtUsd(t.Price_USD)}</td><td class="num">${fmtThb(t.THB_Amount)}</td></tr>`).join('')}</table>`
-      : 'ยังไม่มีรายการ';
+    const hist = d.history || [];
+    const hEl = document.getElementById('histChart');
+    if (hEl) {
+      if (hist.length < 2) {
+        hEl.innerHTML = '<div class="dim">ต้องมีประวัติอย่างน้อย 2 วันเพื่อแสดงกราฟ</div>';
+      } else {
+        const vals = hist.map(h => h.Total_THB);
+        const minV = Math.min(...vals), maxV = Math.max(...vals);
+        const range = (maxV - minV) || 1;
+        const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * 300},${60 - ((v - minV) / range) * 50}`).join(' ');
+        hEl.innerHTML = `<svg viewBox="0 0 300 68" style="width:100%;height:76px;overflow:visible;"><polyline fill="none" stroke="var(--accent-pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg><div class="flex-between dim num" style="font-size:0.7rem;"><span>ต่ำสุด ${fmtThb(minV)}</span><span>สูงสุด ${fmtThb(maxV)}</span></div>`;
+      }
+    }
+
+    const txHtml = (d.txHistory || []).map(t => `
+      <tr>
+        <td class="dim num">${String(t.Date || '').slice(5)}</td>
+        <td><strong>${t.Symbol}</strong></td>
+        <td><span class="pill ${t.Side === 'BUY' ? 'good' : 'bad'}" style="padding:1px 6px;font-size:0.65rem;">${t.Side}</span></td>
+        <td class="num">${t.Shares}</td>
+        <td class="num" style="text-align:right;">$${t.Price_USD}</td>
+      </tr>`).join('');
+    const txEl = document.getElementById('txList');
+    if (txEl) {
+      txEl.innerHTML = txHtml ? `<table><thead><tr><th>วันที่</th><th>หุ้น</th><th>ฝั่ง</th><th>จำนวน</th><th style="text-align:right;">ราคา</th></tr></thead><tbody>${txHtml}</tbody></table>` : '<div class="muted">ยังไม่มีประวัติซื้อขาย</div>';
+    }
 
     autoSyncPortBot();
     syncDcaFloatAndBadges();
+  }
+
+  function summarizeNews(sym, title, sentimentHint, url) {
+    const modal = document.getElementById('newsAiModal');
+    const symEl = document.getElementById('newsAiSym');
+    const sentEl = document.getElementById('newsAiSent');
+    const titleEl = document.getElementById('newsAiTitle');
+    const bodyEl = document.getElementById('newsAiBody');
+    const linkEl = document.getElementById('newsAiLink');
+    const sent = String(sentimentHint || 'NEUTRAL').toUpperCase();
+
+    symEl.textContent = sym;
+    sentEl.textContent = sent;
+    sentEl.className = 'pill ' + (sent === 'GOOD' ? 'good' : (sent === 'BAD' ? 'bad' : ''));
+    titleEl.textContent = title;
+    bodyEl.innerHTML = '<div class="muted" style="padding:12px 0;text-align:center;">✨ AI กำลังอ่านและสรุปข่าวให้ครับ...</div>';
+    if (url) { linkEl.href = url; linkEl.style.display = 'inline-flex'; }
+    else { linkEl.style.display = 'none'; }
+    modal.style.display = 'flex';
+
+    server().withSuccessHandler(res => {
+      bodyEl.innerHTML = (res && res.text) ? renderAiMarkdown(res.text) : '<div class="muted">สรุปข่าวไม่สำเร็จ</div>';
+    }).aiSummarizeNews(sym, title, url || '', sent);
   }
 
   function runHealthCheck() {
@@ -1121,10 +1193,6 @@
   function refreshNews() {
     toast('กำลังดึงข่าวใหม่...');
     server().withSuccessHandler(res => { toast(res.ok === false ? res.error : `ดึงข่าวใหม่ ${res.count || 0} ข่าว`); loadDashboard(true); }).fetchAndSaveNews();
-  }
-  function summarizeNews(sym, title, sentimentHint) {
-    toast('AI กำลังสรุปข่าว...');
-    server().withSuccessHandler(res => { alert(`[AI สรุปข่าว ${sym}] (จากพาดหัวข่าวเท่านั้น)\n\n${res.text}`); }).aiSummarizeNews(sym, title, '', sentimentHint || 'NEUTRAL');
   }
   function submitSettings() {
     const cfg = {
@@ -1330,6 +1398,9 @@
       dcaFloatBtn.addEventListener('click', () => openDcaFor('NVDA'));
       document.body.appendChild(dcaFloatBtn);
     }
+
+    const dashActive = document.getElementById('page-dash')?.classList.contains('active');
+    dcaFloatBtn.style.display = dashActive ? 'inline-flex' : 'none';
 
     const eyeFill = (document.getElementById('pbEyeL')?.getAttribute('fill') || '').toLowerCase();
     const isRed = eyeFill.includes('fb7185');
