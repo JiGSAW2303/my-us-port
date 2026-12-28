@@ -296,6 +296,17 @@
   </div>
 </div>
 
+<!-- CUSTOM DARK SECTOR PICKER MODAL -->
+<div id="sectorModal" style="display:none;position:fixed;inset:0;z-index:10002;background:rgba(9,5,20,0.82);backdrop-filter:blur(8px);align-items:flex-end;justify-content:center;padding:12px;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="width:100%;max-width:460px;max-height:80vh;overflow-y:auto;background:linear-gradient(165deg,#21143c 0%,#120b24 100%);border:1px solid var(--border-strong);border-radius:26px;padding:18px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.75);">
+    <div class="flex-between" style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <span style="font-size:1rem;font-weight:700;">📡 เลือกกลุ่มหุ้นที่ต้องการสแกน</span>
+      <button type="button" onclick="document.getElementById('sectorModal').style.display='none'" style="background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#f5d0fe;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;">✕</button>
+    </div>
+    <div id="sectorOptionsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
 <div class="container">
   <!-- PAGE 1: DASHBOARD -->
   <div id="page-dash" class="page active">
@@ -439,9 +450,13 @@
         <button class="btn btn-sm btn-ai" id="btnScanRadar" onclick="runRadar(true)">สแกนใหม่</button>
       </div>
       <div id="radarNote" class="dim" style="margin-bottom:10px;">กด "สแกนใหม่" เพื่อดึงหุ้นมาแรงทั้งตลาดสหรัฐฯ</div>
-      <select id="radarSector" onchange="runRadar(false)" style="margin-bottom:10px;">
+      <select id="radarSector" onchange="runRadar(false)" style="display:none;">
         <option value="">หุ้นมาแรง + Watchlist</option><option value="TECH">เทคโนโลยี</option><option value="COMM">สื่อสาร</option><option value="CONSUMER">สินค้าฟุ่มเฟือย</option><option value="STAPLES">สินค้าจำเป็น</option><option value="FINANCE">การเงิน</option><option value="HEALTH">สุขภาพ</option><option value="INDUSTRIAL">อุตสาหกรรม</option><option value="ENERGY">พลังงาน</option><option value="MATERIALS">วัสดุ</option><option value="UTIL_REIT">สาธารณูปโภค/อสังหา</option>
       </select>
+      <button type="button" id="sectorPickerBtn" onclick="openSectorModal()" style="width:100%; margin-bottom:10px; padding:11px 14px; border-radius:14px; background:rgba(12,8,22,0.9); border:1px solid var(--border-strong); color:var(--text); font-family:inherit; font-size:0.88rem; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+        <span id="sectorPickerLabel">🔥 หุ้นมาแรง + Watchlist</span>
+        <span style="color:var(--muted); font-size:0.78rem;">▾</span>
+      </button>
       <div class="dim" style="margin-bottom:8px;">คะแนนมาจากกฎทางเทคนิค ยังไม่ได้ backtest ไม่ใช่คำแนะนำลงทุน</div>
       <div class="seg-tabs">
         <button class="seg-btn active" id="tabAgg" onclick="switchRadarMode('AGG')">สายซิ่ง (Aggressive)</button>
@@ -1084,6 +1099,49 @@
     document.getElementById('tabAgg').classList.toggle('active', m === 'AGG');
     document.getElementById('tabBal').classList.toggle('active', m === 'BAL');
     renderRadar();
+  }
+
+  const SECTOR_ITEMS = [
+    { val: '', icon: '🔥', label: 'หุ้นมาแรง + Watchlist' },
+    { val: 'TECH', icon: '💻', label: 'เทคโนโลยี' },
+    { val: 'COMM', icon: '📡', label: 'สื่อสาร' },
+    { val: 'CONSUMER', icon: '🛍️', label: 'สินค้าฟุ่มเฟือย' },
+    { val: 'STAPLES', icon: '🛒', label: 'สินค้าจำเป็น' },
+    { val: 'FINANCE', icon: '🏦', label: 'การเงิน' },
+    { val: 'HEALTH', icon: '💊', label: 'สุขภาพ' },
+    { val: 'INDUSTRIAL', icon: '🏭', label: 'อุตสาหกรรม' },
+    { val: 'ENERGY', icon: '⚡', label: 'พลังงาน' },
+    { val: 'MATERIALS', icon: '🧱', label: 'วัสดุ' },
+    { val: 'UTIL_REIT', icon: '🏢', label: 'สาธารณูปโภค/อสังหา' }
+  ];
+
+  function openSectorModal() {
+    const modal = document.getElementById('sectorModal');
+    const list = document.getElementById('sectorOptionsList');
+    const curVal = document.getElementById('radarSector').value;
+    if (!modal || !list) return;
+    list.innerHTML = SECTOR_ITEMS.map(item => {
+      const active = item.val === curVal;
+      return `<button type="button" onclick="selectRadarSector('${item.val}')" style="width:100%;padding:12px 14px;border-radius:16px;border:1px solid ${active ? 'var(--accent-pink)' : 'var(--border)'};background:${active ? 'linear-gradient(135deg,rgba(168,85,247,0.32),rgba(236,72,153,0.22))' : 'var(--surface-2)'};color:#fff;font-family:inherit;font-size:0.9rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;">
+        <span style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.1rem;">${item.icon}</span>
+          <span style="font-weight:${active ? '600' : '400'};">${item.label}</span>
+        </span>
+        <span style="color:${active ? 'var(--accent-pink)' : 'var(--dim)'};font-weight:700;">${active ? '●' : '○'}</span>
+      </button>`;
+    }).join('');
+    modal.style.display = 'flex';
+  }
+
+  function selectRadarSector(val) {
+    const sel = document.getElementById('radarSector');
+    const lbl = document.getElementById('sectorPickerLabel');
+    const modal = document.getElementById('sectorModal');
+    const found = SECTOR_ITEMS.find(x => x.val === val) || SECTOR_ITEMS[0];
+    if (sel) sel.value = val;
+    if (lbl) lbl.textContent = `${found.icon} ${found.label}`;
+    if (modal) modal.style.display = 'none';
+    runRadar(false);
   }
 
   function renderRadar() {
