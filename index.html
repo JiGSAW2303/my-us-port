@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -228,6 +229,79 @@
     .pnl-cell .m-val { font-size: 0.9rem; font-weight: 700; margin-top: 2px; }
     .pnl-cell .m-cnt { font-size: 0.65rem; opacity: 0.75; }
 
+    .news-filters {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .news-filters::-webkit-scrollbar { display: none; }
+    .nf-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font-family: inherit; font-size: 0.74rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 99px; white-space: nowrap; cursor: pointer; transition: all 0.15s;
+    }
+    .nf-btn.active {
+      background: linear-gradient(135deg, rgba(168,85,247,0.38), rgba(236,72,153,0.28));
+      border-color: var(--accent-pink); color: #fff;
+    }
+    .news-pulse {
+      background: linear-gradient(145deg, rgba(88, 28, 135, 0.35), rgba(16, 11, 30, 0.85));
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+    .pulse-bar {
+      height: 7px; border-radius: 99px; overflow: hidden;
+      display: flex; gap: 2px; background: rgba(255,255,255,0.06); margin-top: 8px;
+    }
+    .news-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(32, 22, 56, 0.88) 0%, rgba(15, 10, 28, 0.92) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 11px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .news-card.good {
+      border-color: rgba(52, 211, 153, 0.28);
+      background: linear-gradient(160deg, rgba(16, 42, 42, 0.58) 0%, rgba(15, 10, 28, 0.94) 68%);
+    }
+    .news-card.bad {
+      border-color: rgba(251, 113, 133, 0.28);
+      background: linear-gradient(160deg, rgba(58, 18, 36, 0.55) 0%, rgba(15, 10, 28, 0.94) 68%);
+    }
+    .news-card:last-child { margin-bottom: 0; }
+    .news-headline {
+      font-size: 0.93rem; font-weight: 500; line-height: 1.52; color: #fdf4ff;
+      margin: 10px 0 8px;
+      letter-spacing: -0.005em;
+    }
+    .news-meta-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 10px; margin-top: 4px; border-top: 1px solid rgba(192, 132, 252, 0.12);
+    }
+    .news-hint {
+      font-size: 0.72rem; color: var(--muted);
+      background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.22);
+      border-radius: 12px; padding: 7px 10px; margin-bottom: 10px; line-height: 1.4;
+    }
+    .news-btn-ai {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: #fff; border: none; border-radius: 99px;
+      padding: 7px 14px; font-family: inherit; font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .news-btn-link {
+      background: rgba(255,255,255,0.06); color: var(--muted);
+      border: 1px solid var(--border-strong); border-radius: 99px;
+      padding: 6px 12px; font-size: 0.74rem; font-weight: 500;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+
     .nav {
       position: fixed; bottom: max(12px, env(safe-area-inset-bottom));
       left: 12px; right: 12px; max-width: 696px; margin: 0 auto; z-index: 60;
@@ -432,14 +506,9 @@
 
     <div class="card">
       <div class="card-title">
-        <span class="card-title-left">💸 DCA Auto Rebalance</span>
-        <span id="dcaBudgetLabel" class="pill info num">งบ ฿1,200</span>
+        <span>📈 มูลค่าพอร์ตย้อนหลัง (บาท)</span>
+        <span id="histDeltaBadge" class="pill num" style="display:none;"></span>
       </div>
-      <div id="dcaList" class="muted">-</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>📈 มูลค่าพอร์ตย้อนหลัง (บาท)</span></div>
       <div id="histChart" class="muted">-</div>
     </div>
     <div class="card">
@@ -589,7 +658,18 @@
         <span>📰 ข่าวหุ้นหลัก (AI สรุป)</span>
         <button class="btn btn-sm btn-ghost" onclick="refreshNews()">ดึงข่าวใหม่</button>
       </div>
-      <div class="dim" style="margin-bottom:8px;">ป้าย <span class="pill warn" style="padding:1px 6px; font-size:0.66rem;">⚡ ข่าวขัดราคา</span> = ข่าวดีแต่ราคาลง หรือข่าวร้ายแต่ราคายังบวก</div>
+      <div id="newsPulseBox" class="news-pulse" style="display:none;"></div>
+      <div class="news-hint">
+        ⚡ <strong>ข่าวขัดราคา</strong> = ข่าวดีแต่ราคาหุ้นลง หรือข่าวร้ายแต่ราคายังบวก (แรงขายอาจเริ่มหมด)
+      </div>
+      <div id="newsFilterBar" class="news-filters">
+        <button type="button" class="nf-btn active" onclick="setNewsFilter('ALL', this)">ทั้งหมด</button>
+        <button type="button" class="nf-btn" onclick="setNewsFilter('NVDA', this)">NVDA</button>
+        <button type="button" class="nf-btn" onclick="setNewsFilter('AMZN', this)">AMZN</button>
+        <button type="button" class="nf-btn" onclick="setNewsFilter('GOOGL', this)">GOOGL</button>
+        <button type="button" class="nf-btn" onclick="setNewsFilter('GOOD', this)">🟢 ข่าวดี</button>
+        <button type="button" class="nf-btn" onclick="setNewsFilter('BAD', this)">🔴 ข่าวร้าย</button>
+      </div>
       <div id="newsList" class="muted">กำลังโหลดข่าว...</div>
     </div>
   </div>
@@ -741,8 +821,8 @@
   let gRadarMode = 'AGG';
   const gBizCache = {};
   let gPrivacyHidden = false;
-
-  try { gPrivacyHidden = localStorage.getItem('my_us_port_privacy') === '1'; } catch (e) {}
+  let gNewsFilter = 'ALL';
+  let gNewsPriceMap = {};
 
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -1049,50 +1129,112 @@
     }).join('');
     document.getElementById('swJournalList').innerHTML = jHtml || '<div class="muted">ยังไม่มีรายการ</div>';
 
-    const nHtml = (d.news || []).map(n => {
-      const rawNote = String(n.Note || '');
-      const urlMatch = rawNote.match(/https?:\/\/\S+/);
-      const newsUrl = urlMatch ? urlMatch[0] : '';
-      const metaText = rawNote.replace(/https?:\/\/\S+/, '').replace(/•\s*$/,'').trim();
-      const safeTitleArg = JSON.stringify(n.Title || '').replace(/"/g, '&quot;');
-      const safeUrlArg = JSON.stringify(newsUrl).replace(/"/g, '&quot;');
-      const chg = priceChgMap[n.Symbol];
-      let divBadge = '';
-      if (chg !== undefined) {
-        if (n.Sentiment === 'BAD' && chg > 0.3) divBadge = `<span class="pill warn" style="padding:1px 7px; font-size:0.66rem;">⚡ ข่าวขัดราคา (+${chg}%)</span>`;
-        else if (n.Sentiment === 'GOOD' && chg < -0.3) divBadge = `<span class="pill warn" style="padding:1px 7px; font-size:0.66rem;">⚡ ข่าวขัดราคา (${chg}%)</span>`;
-      }
-      return `
-      <div class="row-item">
-        <div class="flex-between">
-          <span style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <strong>${n.Symbol}</strong>
-            <span class="pill ${n.Sentiment==='GOOD'?'good':(n.Sentiment==='BAD'?'bad':'')}" style="padding:1px 7px; font-size:0.68rem;">${n.Sentiment}</span>
-            ${divBadge}
-          </span>
-          <span class="dim num" style="font-size:0.72rem;">${n.Time}</span>
-        </div>
-        <div style="margin:6px 0 4px; font-size:0.88rem; line-height:1.45;">${n.Title}</div>
-        ${metaText ? `<div class="dim" style="font-size:0.72rem; margin-bottom:8px;">${escHtml(metaText)}</div>` : ''}
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-ai btn-sm" onclick="summarizeNews('${n.Symbol}', ${safeTitleArg}, '${n.Sentiment || 'NEUTRAL'}', ${safeUrlArg})">✨ AI สรุปข่าว</button>
-          ${newsUrl ? `<a class="btn btn-ghost btn-sm" href="${escHtml(newsUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">อ่านข่าวเต็ม ↗</a>` : ''}
-        </div>
-      </div>`;
-    }).join('');
-    document.getElementById('newsList').innerHTML = nHtml || '<div class="muted">ยังไม่มีข่าว</div>';
+    gNewsPriceMap = priceChgMap;
+    renderNewsList();
 
     const hist = d.history || [];
     const hEl = document.getElementById('histChart');
+    const hBadge = document.getElementById('histDeltaBadge');
     if (hEl) {
       if (hist.length < 2) {
+        if (hBadge) hBadge.style.display = 'none';
         hEl.innerHTML = '<div class="dim">ต้องมีประวัติอย่างน้อย 2 วันเพื่อแสดงกราฟ</div>';
       } else {
-        const vals = hist.map(h => h.Total_THB);
+        const vals = hist.map(h => Number(h.Total_THB || 0));
+        const dates = hist.map(h => String(h.Date || '').slice(5, 10));
+        const firstV = vals[0], lastV = vals[vals.length - 1];
+        const diffV = lastV - firstV;
+        const diffPct = firstV > 0 ? ((diffV / firstV) * 100).toFixed(2) : '0.00';
+        if (hBadge) {
+          hBadge.style.display = 'inline-flex';
+          hBadge.className = 'pill num ' + (diffV >= 0 ? 'good' : 'bad');
+          hBadge.textContent = `${diffV >= 0 ? '+' : ''}${fmtThb(diffV)} (${diffV >= 0 ? '+' : ''}${diffPct}%)`;
+        }
+
         const minV = Math.min(...vals), maxV = Math.max(...vals);
         const range = (maxV - minV) || 1;
-        const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * 300},${60 - ((v - minV) / range) * 50}`).join(' ');
-        hEl.innerHTML = `<svg viewBox="0 0 300 68" style="width:100%;height:76px;overflow:visible;"><polyline fill="none" stroke="var(--accent-pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg><div class="flex-between dim num" style="font-size:0.7rem;"><span>ต่ำสุด ${fmtThb(minV)}</span><span>สูงสุด ${fmtThb(maxV)}</span></div>`;
+        const W = 320, H = 110, padX = 12, padTop = 16, padBot = 22;
+        const plotW = W - padX * 2, plotH = H - padTop - padBot;
+
+        const coords = vals.map((v, i) => ({
+          x: padX + (i / (vals.length - 1)) * plotW,
+          y: padTop + plotH - ((v - minV) / range) * plotH,
+          val: v,
+          date: dates[i] || `#${i + 1}`
+        }));
+
+        // สร้างเส้นโค้ง Smooth Bezier
+        let linePath = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+        for (let i = 0; i < coords.length - 1; i++) {
+          const p0 = coords[i], p1 = coords[i + 1];
+          const cx = ((p0.x + p1.x) / 2).toFixed(1);
+          linePath += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
+        const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+
+        const dotsHtml = coords.map((c, idx) => {
+          const isLast = idx === coords.length - 1;
+          return `
+            <g class="h-pt" data-idx="${idx}" style="cursor:pointer;">
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="12" fill="transparent"/>
+              ${isLast ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="7" fill="rgba(244,114,182,0.28)"/>` : ''}
+              <circle class="h-dot" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isLast ? 4 : 2.8}" fill="${isLast ? '#f472b6' : '#c084fc'}" stroke="#120b24" stroke-width="1.5"/>
+            </g>`;
+        }).join('');
+
+        hEl.innerHTML = `
+          <div id="histHoverTip" style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;margin-bottom:6px;border-radius:12px;background:rgba(192,132,252,0.08);border:1px solid var(--border);font-size:0.74rem;">
+            <span class="dim">แตะจุดบนกราฟเพื่อดูรายวัน</span>
+            <strong class="num" style="color:#f5d0fe;">ล่าสุด (${coords[coords.length-1].date}): ${fmtThb(lastV)}</strong>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:126px;overflow:visible;display:block;">
+            <defs>
+              <linearGradient id="histAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ec4899" stop-opacity="0.38"/>
+                <stop offset="65%" stop-color="#a855f7" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#a855f7" stop-opacity="0.0"/>
+              </linearGradient>
+              <linearGradient id="histLineGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="50%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#f472b6"/>
+              </linearGradient>
+              <filter id="histLineGlow" x="-10%" y="-20%" width="120%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <line x1="${padX}" y1="${padTop}" x2="${W - padX}" y2="${padTop}" stroke="rgba(192,132,252,0.14)" stroke-dasharray="3 3"/>
+            <line x1="${padX}" y1="${(padTop + plotH / 2).toFixed(1)}" x2="${W - padX}" y2="${(padTop + plotH / 2).toFixed(1)}" stroke="rgba(192,132,252,0.1)" stroke-dasharray="3 3"/>
+            <line x1="${padX}" y1="${padTop + plotH}" x2="${W - padX}" y2="${padTop + plotH}" stroke="rgba(192,132,252,0.18)"/>
+            <path d="${areaPath}" fill="url(#histAreaGrad)"/>
+            <path d="${linePath}" fill="none" stroke="url(#histLineGrad)" stroke-width="2.8" stroke-linecap="round" filter="url(#histLineGlow)"/>
+            ${dotsHtml}
+            <text x="${padX}" y="${H - 4}" fill="var(--dim)" font-size="9.5" class="num">${escHtml(dates[0] || '')}</text>
+            <text x="${W - padX}" y="${H - 4}" fill="var(--dim)" font-size="9.5" text-anchor="end" class="num">${escHtml(dates[dates.length - 1] || '')}</text>
+          </svg>
+          <div class="flex-between dim num" style="font-size:0.72rem;margin-top:4px;padding-top:6px;border-top:1px solid var(--border);">
+            <span>ต่ำสุด <strong style="color:var(--text);">${fmtThb(minV)}</strong></span>
+            <span>สูงสุด <strong style="color:var(--text);">${fmtThb(maxV)}</strong></span>
+          </div>`;
+
+        hEl.querySelectorAll('.h-pt').forEach(g => {
+          const selectPt = () => {
+            const idx = Number(g.dataset.idx);
+            const c = coords[idx];
+            if (!c) return;
+            hEl.querySelectorAll('.h-dot').forEach((dEl, dIdx) => {
+              dEl.setAttribute('r', dIdx === idx ? '5.2' : '2.8');
+              dEl.setAttribute('fill', dIdx === idx ? '#38bdf8' : '#c084fc');
+            });
+            const tip = document.getElementById('histHoverTip');
+            if (tip) {
+              tip.innerHTML = `<span class="dim">วันที่ <strong style="color:var(--text);">${escHtml(c.date)}</strong></span><strong class="num" style="color:#7dd3fc;">${fmtThb(c.val)}</strong>`;
+            }
+          };
+          g.addEventListener('click', selectPt);
+          g.addEventListener('touchstart', selectPt, { passive: true });
+        });
       }
     }
 
@@ -1111,6 +1253,102 @@
 
     autoSyncPortBot();
     syncDcaFloatAndBadges();
+  }
+
+  function formatShortTime(ts) {
+    const s = String(ts || '').trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
+    return m ? `${m[3]}/${m[2]} ${m[4]}` : s;
+  }
+
+  function setNewsFilter(f, btn) {
+    gNewsFilter = f;
+    document.querySelectorAll('#newsFilterBar .nf-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderNewsList();
+  }
+
+  function renderNewsList() {
+    const el = document.getElementById('newsList');
+    const pulseEl = document.getElementById('newsPulseBox');
+    if (!el || !gDash) return;
+    const allNews = gDash.news || [];
+
+    if (pulseEl) {
+      if (!allNews.length) {
+        pulseEl.style.display = 'none';
+      } else {
+        const gCnt = allNews.filter(n => String(n.Sentiment || '').toUpperCase() === 'GOOD').length;
+        const bCnt = allNews.filter(n => String(n.Sentiment || '').toUpperCase() === 'BAD').length;
+        const nCnt = allNews.length - gCnt - bCnt;
+        const tot = allNews.length;
+        pulseEl.style.display = 'block';
+        pulseEl.innerHTML = `
+          <div class="flex-between" style="font-size:0.74rem;">
+            <span style="color:var(--muted); font-weight:600;">ภาพรวมอารมณ์ข่าว (${tot} ข่าว)</span>
+            <span class="num" style="display:flex; gap:8px;">
+              <span class="pos">ดี ${gCnt}</span>
+              <span class="dim">กลาง ${nCnt}</span>
+              <span class="neg">ร้าย ${bCnt}</span>
+            </span>
+          </div>
+          <div class="pulse-bar">
+            ${gCnt ? `<div style="width:${(gCnt/tot)*100}%; background:var(--green);"></div>` : ''}
+            ${nCnt ? `<div style="width:${(nCnt/tot)*100}%; background:rgba(192,132,252,0.45);"></div>` : ''}
+            ${bCnt ? `<div style="width:${(bCnt/tot)*100}%; background:var(--red);"></div>` : ''}
+          </div>`;
+      }
+    }
+
+    const filtered = allNews.filter(n => {
+      if (gNewsFilter === 'ALL') return true;
+      if (gNewsFilter === 'GOOD' || gNewsFilter === 'BAD') return String(n.Sentiment || '').toUpperCase() === gNewsFilter;
+      return String(n.Symbol || '').toUpperCase() === gNewsFilter;
+    });
+
+    if (!filtered.length) {
+      el.innerHTML = `<div class="muted" style="text-align:center; padding:18px 0;">ไม่พบข่าวในหมวด "${escHtml(gNewsFilter)}"</div>`;
+      return;
+    }
+
+    el.innerHTML = filtered.map(n => {
+      const sent = String(n.Sentiment || 'NEUTRAL').toUpperCase();
+      const rawNote = String(n.Note || '');
+      const urlMatch = rawNote.match(/https?:\/\/\S+/);
+      const newsUrl = urlMatch ? urlMatch[0] : '';
+      const metaText = rawNote.replace(/https?:\/\/\S+/, '').replace(/•\s*$/, '').trim();
+      const safeTitleArg = JSON.stringify(n.Title || '').replace(/"/g, '&quot;');
+      const safeUrlArg = JSON.stringify(newsUrl).replace(/"/g, '&quot;');
+      const chg = gNewsPriceMap[n.Symbol];
+      let divBadge = '';
+      if (chg !== undefined) {
+        if (sent === 'BAD' && chg > 0.3) divBadge = `<span class="pill warn" style="padding:2px 8px; font-size:0.66rem;">⚡ ข่าวขัดราคา (+${chg}%)</span>`;
+        else if (sent === 'GOOD' && chg < -0.3) divBadge = `<span class="pill warn" style="padding:2px 8px; font-size:0.66rem;">⚡ ข่าวขัดราคา (${chg}%)</span>`;
+      }
+      const cardCls = sent === 'GOOD' ? 'good' : (sent === 'BAD' ? 'bad' : '');
+      const sentLabel = sent === 'GOOD' ? '● ข่าวดี' : (sent === 'BAD' ? '● ข่าวร้าย' : '● ทั่วไป');
+      const symCls = String(n.Symbol || '').toLowerCase();
+
+      return `
+      <div class="news-card ${cardCls}">
+        <div class="flex-between" style="align-items:center;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="sym-avatar ${symCls}" style="width:auto; height:24px; padding:0 9px; border-radius:99px; font-size:0.68rem;">${escHtml(n.Symbol)}</span>
+            <span class="pill ${sent==='GOOD'?'good':(sent==='BAD'?'bad':'')}" style="padding:2px 8px; font-size:0.66rem;">${sentLabel}</span>
+            ${divBadge}
+          </div>
+          <span class="dim num" style="font-size:0.7rem; white-space:nowrap;">${escHtml(formatShortTime(n.Time))}</span>
+        </div>
+        <div class="news-headline">${escHtml(n.Title)}</div>
+        <div class="news-meta-row">
+          <div class="dim" style="font-size:0.7rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:44%;">${escHtml(metaText || 'ข่าวหุ้น')}</div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            ${newsUrl ? `<a class="news-btn-link" href="${escHtml(newsUrl)}" target="_blank" rel="noopener noreferrer">อ่านต่อ ↗</a>` : ''}
+            <button class="news-btn-ai" onclick="summarizeNews('${n.Symbol}', ${safeTitleArg}, '${sent}', ${safeUrlArg})">✨ AI สรุป</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
   }
 
   function runPostTradeCoach(sym, entry, sl, tp1, exitPx, pnl, days, strat) {
@@ -1366,10 +1604,32 @@
     if (!sym) { toast('กรุณากรอกชื่อหุ้นในช่องด้านบนก่อนครับ เช่น NVDA'); return; }
     const box = document.getElementById('aiStockResult');
     box.style.display = 'block';
-    box.innerHTML = `<div class="muted" style="text-align:center; padding:12px;">📊 AI กำลังวิเคราะห์ Fundamental 12 ข้อของ <strong>${escHtml(sym)}</strong> แบบละเอียด (อาจใช้เวลา 10–20 วินาที)...</div>`;
-    server().withSuccessHandler(res => {
-      box.innerHTML = renderAiMarkdown((res && res.text) || 'วิเคราะห์ไม่สำเร็จ');
-    }).aiFundamentalDeepDive(sym);
+    box.innerHTML = `<div class="muted" style="text-align:center; padding:12px;">📊 กำลังวิเคราะห์ Fundamental 12 ข้อของ <strong>${escHtml(sym)}</strong> (ส่วนที่ 1/2: ข้อ 1–6)...</div>`;
+
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      box.innerHTML = `<div class="neg" style="padding:10px;">⏱️ รอนานเกินไป (อาจติด Timeout ของ Google Apps Script หรือ Gemini API) ลองกดปุ่มอีกครั้ง หรือเช็ก GEMINI_API_KEY ในหน้าตั้งค่าครับ</div>`;
+    }, 35000);
+
+    server().withSuccessHandler(res1 => {
+      if (done) return;
+      if (!res1 || !res1.ok) {
+        done = true; clearTimeout(timer);
+        box.innerHTML = renderAiMarkdown((res1 && res1.text) || 'วิเคราะห์ส่วนที่ 1 ไม่สำเร็จ');
+        return;
+      }
+      box.innerHTML = renderAiMarkdown(res1.text) + `<div class="muted" style="margin-top:10px;text-align:center;">⏳ กำลังโหลดส่วนที่ 2/2 (ข้อ 7–12)...</div>`;
+
+      server().withSuccessHandler(res2 => {
+        done = true; clearTimeout(timer);
+        if (!res2 || !res2.ok) {
+          box.innerHTML = renderAiMarkdown(res1.text) + `<div class="neg" style="margin-top:8px;">โหลดส่วนที่ 2 ไม่สำเร็จ: ${escHtml((res2 && res2.text) || '')}</div>`;
+          return;
+        }
+        box.innerHTML = renderAiMarkdown(res1.text + '\n\n' + res2.text);
+      }).aiFundamentalDeepDive(sym, 2);
+    }).aiFundamentalDeepDive(sym, 1);
   }
   function runAiCompare() {
     const syms = document.getElementById('aiCmpSyms').value;
