@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -217,6 +218,17 @@
     th { color: var(--dim); font-weight: 500; font-size: 0.74rem; }
     tr:last-child td { border-bottom: none; }
 
+    .pnl-matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pnl-cell {
+      border-radius: 14px; padding: 10px 8px; text-align: center;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .pnl-cell.pos { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: #6ee7b7; }
+    .pnl-cell.neg { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.35); color: #fda4af; }
+    .pnl-cell .m-lbl { font-size: 0.72rem; opacity: 0.85; color: var(--muted); }
+    .pnl-cell .m-val { font-size: 0.9rem; font-weight: 700; margin-top: 2px; }
+    .pnl-cell .m-cnt { font-size: 0.65rem; opacity: 0.75; }
+
     .nav {
       position: fixed; bottom: max(12px, env(safe-area-inset-bottom));
       left: 12px; right: 12px; max-width: 696px; margin: 0 auto; z-index: 60;
@@ -242,7 +254,7 @@
       font-size: 0.82rem; font-weight: 500; display: none;
       box-shadow: 0 12px 32px rgba(0,0,0,0.65); white-space: nowrap;
     }
-    body.private .num, body.private #swJournalList, body.private #txList, body.private #histChart, body.private #allocLegend { filter: blur(7px); user-select: none; }
+    body.private .num, body.private #swJournalList, body.private #txList, body.private #histChart, body.private #allocLegend, body.private #monthlyMatrix { filter: blur(7px); user-select: none; }
   </style>
 </head>
 <body>
@@ -281,7 +293,7 @@
   <div style="width:100%;max-width:420px;max-height:85vh;overflow-y:auto;background:linear-gradient(160deg,#1f1338 0%,#120b24 100%);border:1px solid var(--border-strong);border-radius:24px;padding:20px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.7);">
     <div class="flex-between" style="margin-bottom:10px;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:1rem;font-weight:700;">✨ AI สรุปข่าว</span>
+        <span id="newsAiHeader" style="font-size:1rem;font-weight:700;">✨ AI สรุปข่าว</span>
         <span id="newsAiSym" class="pill info" style="font-weight:700;">-</span>
         <span id="newsAiSent" class="pill">-</span>
       </div>
@@ -552,6 +564,19 @@
     </div>
 
     <div class="card">
+      <div class="card-title"><span>⏱️ Win Rate ตามช่วงเวลาถือ (Holding Bucket)</span></div>
+      <table>
+        <thead><tr><th>ช่วงเวลาถือ</th><th>ไม้</th><th>Win Rate</th><th style="text-align:right;">Net PnL</th></tr></thead>
+        <tbody id="swHoldBody"><tr><td colspan="4" class="muted">ยังไม่มีประวัติปิดไม้</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🗓️ สรุปกำไร-ขาดทุนรายเดือน (Monthly PnL Matrix)</span></div>
+      <div id="monthlyMatrix" class="muted">ยังไม่มีประวัติปิดไม้</div>
+    </div>
+
+    <div class="card">
       <div class="card-title"><span>รายการไม้ Swing</span></div>
       <div id="swJournalList" class="muted">ยังไม่มีรายการ</div>
     </div>
@@ -564,11 +589,12 @@
         <span>📰 ข่าวหุ้นหลัก (AI สรุป)</span>
         <button class="btn btn-sm btn-ghost" onclick="refreshNews()">ดึงข่าวใหม่</button>
       </div>
+      <div class="dim" style="margin-bottom:8px;">ป้าย <span class="pill warn" style="padding:1px 6px; font-size:0.66rem;">⚡ ข่าวขัดราคา</span> = ข่าวดีแต่ราคาลง หรือข่าวร้ายแต่ราคายังบวก</div>
       <div id="newsList" class="muted">กำลังโหลดข่าว...</div>
     </div>
   </div>
 
-  <!-- PAGE 5: SETTINGS (เข้าผ่านไอคอน ⚙️ มุมขวาบน) -->
+  <!-- PAGE 5: SETTINGS -->
   <div id="page-settings" class="page">
     <div class="card">
       <div class="card-title">
@@ -876,7 +902,9 @@
     document.getElementById('goalBar').style.width = pct + '%';
 
     const TARGETS = { NVDA: 50, AMZN: 30, GOOGL: 20 };
+    const priceChgMap = {};
     const posHtml = (d.positions || []).map(p => {
+      priceChgMap[p.symbol] = Number(p.changePct || 0);
       const cls = String(p.symbol || '').toLowerCase();
       const curPct = Number((p.weight * 100).toFixed(1));
       const tPct = TARGETS[p.symbol] || 0;
@@ -955,9 +983,55 @@
         }).join('')
       : '<tr><td colspan="4" class="muted">ยังไม่มีประวัติปิดไม้</td></tr>';
 
+    // === Holding Bucket Win Rate & Monthly PnL Matrix ===
+    const closedList = (d.journal || []).filter(j => String(j.Status).toUpperCase() === 'CLOSED');
+    const buckets = [
+      { label: 'สั้น (≤ 2 วัน)', count: 0, wins: 0, pnl: 0 },
+      { label: 'กลาง (3–7 วัน)', count: 0, wins: 0, pnl: 0 },
+      { label: 'ยาว (> 7 วัน)', count: 0, wins: 0, pnl: 0 }
+    ];
+    const monthly = {};
+    closedList.forEach(j => {
+      const days = Number(j.Holding_Days || 0);
+      const pnl = Number(j.PnL_USD || 0);
+      const b = days <= 2 ? buckets[0] : (days <= 7 ? buckets[1] : buckets[2]);
+      b.count++; if (pnl > 0) b.wins++; b.pnl += pnl;
+
+      const dtStr = String(j.Closed_At || j.Opened_At || '').slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(dtStr)) {
+        if (!monthly[dtStr]) monthly[dtStr] = { pnl: 0, count: 0 };
+        monthly[dtStr].pnl += pnl;
+        monthly[dtStr].count++;
+      }
+    });
+    const holdEl = document.getElementById('swHoldBody');
+    if (holdEl) {
+      holdEl.innerHTML = closedList.length
+        ? buckets.map(b => {
+            const wr = b.count ? ((b.wins / b.count) * 100).toFixed(0) : 0;
+            return `<tr><td><strong>${b.label}</strong></td><td class="num">${b.count}</td><td class="num">${wr}%</td><td style="text-align:right;" class="num ${b.pnl>=0?'pos':'neg'}">${fmtUsd(b.pnl)}</td></tr>`;
+          }).join('')
+        : '<tr><td colspan="4" class="muted">ยังไม่มีประวัติปิดไม้</td></tr>';
+    }
+    const matEl = document.getElementById('monthlyMatrix');
+    if (matEl) {
+      const mKeys = Object.keys(monthly).sort().reverse().slice(0, 6);
+      matEl.innerHTML = mKeys.length
+        ? `<div class="pnl-matrix">${mKeys.map(k => {
+            const m = monthly[k];
+            const cls = m.pnl >= 0 ? 'pos' : 'neg';
+            return `<div class="pnl-cell ${cls}"><div class="m-lbl num">${k}</div><div class="m-val num">${fmtUsd(m.pnl)}</div><div class="m-cnt num">${m.count} ไม้</div></div>`;
+          }).join('')}</div>`
+        : '<div class="muted">ยังไม่มีประวัติปิดไม้</div>';
+    }
+
     const jHtml = (d.journal || []).map(j => {
       const isOpen = String(j.Status).toUpperCase() === 'OPEN';
       const pnl = isOpen ? ((Number(j.curPrice || j.Entry_Price) - Number(j.Entry_Price)) * Number(j.Shares)) : Number(j.PnL_USD || 0);
+      const isLossClosed = !isOpen && pnl < 0;
+      const coachBtn = isLossClosed
+        ? `<button class="btn btn-sm btn-ai" style="margin-top:4px; padding:3px 8px; font-size:0.68rem;" onclick="runPostTradeCoach('${j.Symbol}',${Number(j.Entry_Price||0)},${Number(j.SL_Price||0)},${Number(j.TP1_Price||0)},${Number(j.Exit_Price||0)},${pnl.toFixed(2)},${Number(j.Holding_Days||0)},'${escHtml(j.Strategy||'BALANCED')}')">🧠 วิเคราะห์จุดพลาด</button>`
+        : '';
       return `
         <div class="row-item flex-between">
           <div>
@@ -970,12 +1044,13 @@
           </div>
           <div style="text-align:right;">
             <div class="${pnl >= 0 ? 'pos' : 'neg'} num" style="font-weight:700; font-size:0.88rem;">${fmtUsd(pnl)}</div>
-            ${isOpen ? `<button class="btn btn-sm btn-ghost" style="margin-top:4px; padding:3px 8px; font-size:0.7rem;" onclick="promptCloseSwing('${j.Trade_ID}','${j.Symbol}',${j.curPrice || j.Entry_Price})">ปิดไม้</button>` : `<div class="dim num" style="font-size:0.7rem;">R: ${j.R_Multiple || 0}</div>`}
+            ${isOpen ? `<button class="btn btn-sm btn-ghost" style="margin-top:4px; padding:3px 8px; font-size:0.7rem;" onclick="promptCloseSwing('${j.Trade_ID}','${j.Symbol}',${j.curPrice || j.Entry_Price})">ปิดไม้</button>` : `<div class="dim num" style="font-size:0.7rem;">R: ${j.R_Multiple || 0}</div>${coachBtn}`}
           </div>
         </div>`;
     }).join('');
     document.getElementById('swJournalList').innerHTML = jHtml || '<div class="muted">ยังไม่มีรายการ</div>';
 
+    // === News + News vs Price Divergence Badge ===
     const nHtml = (d.news || []).map(n => {
       const rawNote = String(n.Note || '');
       const urlMatch = rawNote.match(/https?:\/\/\S+/);
@@ -983,12 +1058,19 @@
       const metaText = rawNote.replace(/https?:\/\/\S+/, '').replace(/•\s*$/,'').trim();
       const safeTitleArg = JSON.stringify(n.Title || '').replace(/"/g, '&quot;');
       const safeUrlArg = JSON.stringify(newsUrl).replace(/"/g, '&quot;');
+      const chg = priceChgMap[n.Symbol];
+      let divBadge = '';
+      if (chg !== undefined) {
+        if (n.Sentiment === 'BAD' && chg > 0.3) divBadge = `<span class="pill warn" style="padding:1px 7px; font-size:0.66rem;">⚡ ข่าวขัดราคา (+${chg}%)</span>`;
+        else if (n.Sentiment === 'GOOD' && chg < -0.3) divBadge = `<span class="pill warn" style="padding:1px 7px; font-size:0.66rem;">⚡ ข่าวขัดราคา (${chg}%)</span>`;
+      }
       return `
       <div class="row-item">
         <div class="flex-between">
-          <span style="display:flex; align-items:center; gap:6px;">
+          <span style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <strong>${n.Symbol}</strong>
             <span class="pill ${n.Sentiment==='GOOD'?'good':(n.Sentiment==='BAD'?'bad':'')}" style="padding:1px 7px; font-size:0.68rem;">${n.Sentiment}</span>
+            ${divBadge}
           </span>
           <span class="dim num" style="font-size:0.72rem;">${n.Time}</span>
         </div>
@@ -1033,8 +1115,27 @@
     syncDcaFloatAndBadges();
   }
 
+  function runPostTradeCoach(sym, entry, sl, tp1, exitPx, pnl, days, strat) {
+    const modal = document.getElementById('newsAiModal');
+    document.getElementById('newsAiHeader').textContent = '🧠 AI Post-Trade Coach';
+    document.getElementById('newsAiSym').textContent = sym;
+    const sentEl = document.getElementById('newsAiSent');
+    sentEl.textContent = fmtUsd(pnl);
+    sentEl.className = 'pill bad';
+    document.getElementById('newsAiTitle').textContent = `เข้า $${entry} → ออก $${exitPx} • SL $${sl} • TP1 $${tp1} • ถือ ${days} วัน`;
+    const bodyEl = document.getElementById('newsAiBody');
+    bodyEl.innerHTML = '<div class="muted" style="padding:12px 0;text-align:center;">🧠 AI กำลังวิเคราะห์จุดพลาดของไม้นี้...</div>';
+    document.getElementById('newsAiLink').style.display = 'none';
+    modal.style.display = 'flex';
+
+    server().withSuccessHandler(res => {
+      bodyEl.innerHTML = (res && res.text) ? renderAiMarkdown(res.text) : '<div class="muted">วิเคราะห์ไม่สำเร็จ</div>';
+    }).aiCheckSwingPlan({ symbol: sym, strategy: strat, entryPrice: entry, slPrice: sl, tp1Price: tp1 });
+  }
+
   function summarizeNews(sym, title, sentimentHint, url) {
     const modal = document.getElementById('newsAiModal');
+    document.getElementById('newsAiHeader').textContent = '✨ AI สรุปข่าว';
     const symEl = document.getElementById('newsAiSym');
     const sentEl = document.getElementById('newsAiSent');
     const titleEl = document.getElementById('newsAiTitle');
