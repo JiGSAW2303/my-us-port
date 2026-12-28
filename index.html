@@ -3,12 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0c0816" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./launchericon-192x192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./launchericon-192x192.png" />
   <title>My US Port</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -248,6 +242,7 @@
       font-size: 0.82rem; font-weight: 500; display: none;
       box-shadow: 0 12px 32px rgba(0,0,0,0.65); white-space: nowrap;
     }
+    body.private .num, body.private #swJournalList, body.private #txList, body.private #histChart, body.private #allocLegend { filter: blur(7px); user-select: none; }
   </style>
 </head>
 <body>
@@ -266,6 +261,18 @@
 </div>
 
 <div id="toast" class="toast"></div>
+
+<div id="pinModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(9,5,20,0.88);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:340px;background:#190f2e;border:1px solid var(--border-strong);border-radius:22px;padding:20px;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,0.6);">
+    <div style="font-size:1.05rem;font-weight:700;margin-bottom:4px;">🔐 ใส่ PIN ของแอป</div>
+    <div id="pinModalMsg" class="dim" style="margin-bottom:12px;">กรุณากรอกรหัส APP_PIN (8 ตัวขึ้นไป) ที่ตั้งไว้ใน Script Properties</div>
+    <input id="pinModalInput" type="password" inputmode="text" placeholder="กรอก PIN ที่นี่..." style="margin-bottom:12px;" />
+    <div style="display:flex;gap:8px;">
+      <button id="pinModalOk" type="button" class="btn btn-ai btn-flex">ยืนยัน</button>
+      <button id="pinModalCancel" type="button" class="btn btn-ghost">ยกเลิก</button>
+    </div>
+  </div>
+</div>
 
 <div class="container">
   <!-- PAGE 1: DASHBOARD -->
@@ -312,7 +319,6 @@
         </div>
         <div id="sumTotalThb" class="hero-val num">฿0</div>
         <div id="sumSub" class="dim num">$0.00 • FX: -</div>
-        <div id="dashUpdatedAt" class="dim" style="font-size:0.68rem; margin-top:2px; opacity:0.85;">กำลังเช็กข้อมูล...</div>
       </div>
 
       <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
@@ -389,6 +395,15 @@
     </div>
 
     <div class="card">
+      <div class="card-title"><span>📈 มูลค่าพอร์ตย้อนหลัง (บาท)</span></div>
+      <div id="histChart" class="muted">-</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🧾 ประวัติซื้อขาย (30 รายการล่าสุด)</span></div>
+      <div id="txList" class="muted" style="overflow-x:auto;">-</div>
+    </div>
+
+    <div class="card">
       <div class="card-title"><span class="card-title-left">📅 วันประกาศงบ (Earnings)</span></div>
       <div id="earningsList" class="muted">กำลังตรวจสอบ...</div>
     </div>
@@ -402,6 +417,10 @@
         <button class="btn btn-sm btn-ai" id="btnScanRadar" onclick="runRadar(true)">สแกนใหม่</button>
       </div>
       <div id="radarNote" class="dim" style="margin-bottom:10px;">กด "สแกนใหม่" เพื่อดึงหุ้นมาแรงทั้งตลาดสหรัฐฯ</div>
+      <select id="radarSector" onchange="runRadar(false)" style="margin-bottom:10px;">
+        <option value="">หุ้นมาแรง + Watchlist</option><option value="TECH">เทคโนโลยี</option><option value="COMM">สื่อสาร</option><option value="CONSUMER">สินค้าฟุ่มเฟือย</option><option value="STAPLES">สินค้าจำเป็น</option><option value="FINANCE">การเงิน</option><option value="HEALTH">สุขภาพ</option><option value="INDUSTRIAL">อุตสาหกรรม</option><option value="ENERGY">พลังงาน</option><option value="MATERIALS">วัสดุ</option><option value="UTIL_REIT">สาธารณูปโภค/อสังหา</option>
+      </select>
+      <div class="dim" style="margin-bottom:8px;">คะแนนมาจากกฎทางเทคนิค ยังไม่ได้ backtest ไม่ใช่คำแนะนำลงทุน</div>
       <div class="seg-tabs">
         <button class="seg-btn active" id="tabAgg" onclick="switchRadarMode('AGG')">สายซิ่ง (Aggressive)</button>
         <button class="seg-btn" id="tabBal" onclick="switchRadarMode('BAL')">สมดุล (Balanced)</button>
@@ -522,16 +541,24 @@
         <div><label>R:R ขั้นต่ำ</label><input id="setRR" type="number" step="0.1" /></div>
         <div><label>ไม้เปิดสูงสุด</label><input id="setMaxOpen" type="number" /></div>
       </div>
+      <div class="grid-2">
+        <div><label>งบ Swing ต่อครั้ง (บาท)</label><input id="setBudget" type="number" min="50" /></div>
+        <div><label>ซื้อเศษหุ้น</label><select id="setFrac"><option value="true">ได้</option><option value="false">ไม่ได้</option></select></div>
+      </div>
       <label>Watchlist เพิ่มเติม (คั่นด้วยลูกน้ำ)</label>
       <input id="setWatch" placeholder="NVDA, PLTR, AMD" />
+      <div class="grid-3">
+        <div><label>ค่าธรรมเนียม (%/ขา)</label><input id="setFee" type="number" step="0.01" /></div>
+        <div><label>สายซิ่ง</label><select id="setAgg"><option value="true">เปิด</option><option value="false">ปิด</option></select></div>
+        <div><label>สมดุล</label><select id="setBal"><option value="true">เปิด</option><option value="false">ปิด</option></select></div>
+      </div>
+      <label>API Key / Telegram (เว้นว่าง = ใช้ค่าเดิม)</label>
+      <input id="setFinnhub" type="password" autocomplete="new-password" placeholder="Finnhub" />
+      <input id="setGemini" type="password" autocomplete="new-password" placeholder="Gemini" />
+      <input id="setTgToken" type="password" autocomplete="new-password" placeholder="Telegram Token" />
+      <input id="setTgChat" type="password" autocomplete="new-password" placeholder="Telegram Chat ID" />
+      <input id="setTgSecret" type="password" autocomplete="new-password" placeholder="Telegram Webhook Secret" />
       <button class="btn btn-ai" style="width:100%; margin-top:14px;" onclick="submitSettings()">บันทึกการตั้งค่า</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>🔗 เชื่อมต่อ Google Apps Script</span></div>
-      <label style="margin-top:0;">Apps Script Web App URL (ลงท้าย /exec)</label>
-      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-      <button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="saveApiUrl()">บันทึกลิงก์ API</button>
     </div>
   </div>
 </div>
@@ -557,39 +584,90 @@
 </div>
 
 <script>
-  let API_URL = '';
-  try { API_URL = localStorage.getItem('my_us_port_api') || ''; } catch (e) {}
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwevpBy20KF9zxG8zJAu0wD_h89jOTxK-O0YJdw0oHB6uMeKZIdyOUcTuipkrXGfYAUBw/exec';
+  const WRITE_FNS = ['recordTransaction', 'recordSwingCapital', 'openSwingTrade', 'closeSwingTrade'];
+  const busy = {};
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) {} return v || ''; }
+  let gPin = store('usport_pin'), gUrl = API_URL || store('usport_url');
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  function clean(v, k) {
+    if (k === 'text') return v;
+    if (typeof v === 'string') return v.replace(/[<>"'`&\\]/g, c => ({'<':'‹','>':'›','"':'”',"'":'’','`':'’','&':'＆','\\':''}[c]));
+    if (Array.isArray(v)) return v.map(x => clean(x));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([a, b]) => [clean(a), clean(b, a)]));
+    return v;
   }
 
-  async function callGas(fn, args = []) {
-    if (!API_URL) {
-      toast('กรุณาใส่ลิงก์ API ในแท็บ "ข่าว/ตั้งค่า" ก่อนครับ');
-      throw new Error('NO_API_URL');
+  function transport(fn, args) {
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(gPin, fn, args));
     }
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn, args })
+    if (!gUrl) gUrl = store('usport_url', (prompt('วาง URL ของ Web App (/exec)') || '').trim());
+    if (!gUrl.startsWith('https://script.google.com/')) { gUrl = store('usport_url', ''); return Promise.reject(new Error('URL ไม่ถูกต้อง')); }
+    return fetch(gUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args, pin: gPin }) }).then(r => r.json());
+  }
+
+  function call(fn, args, retried) {
+    const used = gPin;
+    return transport(fn, args).then(res => {
+      if (res && res.auth === false && !retried) {
+        if (gPin === used) {
+          return askPinModal(res.error || 'PIN ไม่ถูกต้อง กรุณากรอกใหม่').then(newPin => {
+            if (!newPin) return res;
+            gPin = store('usport_pin', newPin);
+            return call(fn, args, true);
+          });
+        }
+        return call(fn, args, true);
+      }
+      return res;
     });
-    const text = await res.text();
-    try { return JSON.parse(text); } catch (e) { throw new Error('API ตอบกลับไม่ถูกต้อง'); }
   }
 
-  function saveApiUrl() {
-    const val = document.getElementById('apiUrlInput').value.trim();
-    if (!val) { toast('กรุณาวางลิงก์ /exec'); return; }
-    API_URL = val;
-    try { localStorage.setItem('my_us_port_api', val); } catch (e) {}
-    toast('บันทึกลิงก์ API แล้ว');
-    loadDashboard(true);
+  function askPinModal(msg) {
+    return new Promise(resolve => {
+      const m = document.getElementById('pinModal');
+      const inp = document.getElementById('pinModalInput');
+      const mTxt = document.getElementById('pinModalMsg');
+      const okBtn = document.getElementById('pinModalOk');
+      const cBtn = document.getElementById('pinModalCancel');
+      if (!m || !inp || !okBtn || !cBtn) { resolve(prompt('ใส่ PIN ของแอป') || ''); return; }
+      mTxt.textContent = msg || 'กรุณากรอกรหัส APP_PIN (8 ตัวขึ้นไป) ที่ตั้งไว้ใน Script Properties';
+      inp.value = '';
+      m.style.display = 'flex';
+      setTimeout(() => inp.focus(), 100);
+      const done = val => {
+        m.style.display = 'none';
+        okBtn.onclick = null; cBtn.onclick = null; inp.onkeydown = null;
+        resolve(val);
+      };
+      okBtn.onclick = () => done(inp.value.trim());
+      cBtn.onclick = () => done('');
+      inp.onkeydown = e => { if (e.key === 'Enter') done(inp.value.trim()); };
+    });
   }
 
-  const DASH_CACHE_KEY = 'my_us_port_dash_cache_v1';
-  const RADAR_CACHE_KEY = 'my_us_port_radar_cache_v1';
+  function server(onOk, onErr) {
+    return new Proxy({}, { get: (_, name) => {
+      if (name === 'withSuccessHandler') return f => server(f, onErr);
+      if (name === 'withFailureHandler') return f => server(onOk, f);
+      return (...args) => {
+        const lock = WRITE_FNS.includes(name);
+        if (lock && busy[name]) { toast('กำลังบันทึกอยู่ รอสักครู่'); return; }
+        if (lock) busy[name] = true;
+        call(name, args)
+          .then(res => { busy[name] = false; if (onOk) onOk(clean(res)); })
+          .catch(err => {
+            busy[name] = false; const m = String((err && err.message) || err);
+            toast('เชื่อมต่อไม่สำเร็จ: ' + m);
+            if (onErr) onErr(err); else if (onOk) onOk({ ok: false, error: m, text: 'ผิดพลาด: ' + m });
+          });
+      };
+    } });
+  }
+
   let gDash = null;
+  let gTxKey = null;
   let gRadar = null;
   let gRadarMode = 'AGG';
   const gBizCache = {};
@@ -623,7 +701,6 @@
     const el = document.getElementById(id);
     if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
   }
-
   function showPage(name, btn) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const target = document.getElementById('page-' + name);
@@ -631,12 +708,12 @@
     document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (name === 'radar' && !gRadar && API_URL) runRadar(false);
-    if (dcaFloatBtn) dcaFloatBtn.style.display = 'none';
+    if (name === 'radar' && !gRadar) runRadar(false);
   }
 
   function applyPrivacyUI() {
     const btn = document.getElementById('privacyToggleBtn');
+    document.body.classList.toggle('private', gPrivacyHidden);
     const ids = ['sumTotalThb', 'sumSub', 'sumUnreal', 'sumRealized'];
     ids.forEach(id => {
       const el = document.getElementById(id);
@@ -652,57 +729,29 @@
     if (btn) btn.textContent = gPrivacyHidden ? '🙈' : '👁️';
   }
 
-  function loadDashboard(force) {
-    const tEl = document.getElementById('dashUpdatedAt');
-    if (!API_URL) {
-      document.getElementById('posList').innerHTML = '<div class="muted">ไปที่แท็บ <b>ข่าว/ตั้งค่า</b> → วางลิงก์ API แล้วกดบันทึกครับ</div>';
-      if (tEl) tEl.textContent = 'ยังไม่ได้เชื่อม API';
-      return;
-    }
-
-    if (!force && !gDash) {
-      try {
-        const cachedRaw = localStorage.getItem(DASH_CACHE_KEY);
-        if (cachedRaw) {
-          const cached = JSON.parse(cachedRaw);
-          if (cached && cached.ok) {
-            gDash = cached;
-            renderDashboard(cached);
-            if (tEl) tEl.textContent = '⚡ แสดงจากแคช • กำลังดึงข้อมูลสด...';
-          }
-        }
-      } catch (e) {}
-    } else if (tEl) {
-      tEl.textContent = 'กำลังดึงข้อมูลสด...';
-    }
-
-    callGas('getDashboardData', [!!force]).then(res => {
-      if (!res || !res.ok) {
-        if (!gDash) toast('โหลดข้อมูลไม่สำเร็จ: ' + (res && res.error));
-        if (tEl) tEl.textContent = '⚠ อัปเดตข้อมูลสดไม่สำเร็จ';
-        return;
-      }
+  function loadDashboard(force, quiet) {
+    server().withSuccessHandler(res => {
+      if (!res || !res.ok) { toast('โหลดข้อมูลไม่สำเร็จ: ' + (res && res.error)); return; }
       gDash = res;
-      try { localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(res)); } catch (e) {}
       renderDashboard(res);
-      if (tEl) {
-        const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-        tEl.textContent = `● ข้อมูลสด • อัปเดต ${nowStr} น.`;
-      }
-    }).catch(err => {
-      if (err.message !== 'NO_API_URL' && !gDash) toast('Error: ' + err.message);
-      if (tEl) tEl.textContent = '⚠ เชื่อมต่อไม่ได้ (แสดงข้อมูลล่าสุดที่เก็บไว้)';
-    });
+    }).withFailureHandler(err => toast('Error: ' + (err && err.message ? err.message : err))).getDashboardData(!!force);
 
-    callGas('getSettingsForUi', []).then(cfg => {
-      if (!cfg) return;
+    if (quiet) return;
+    server().withSuccessHandler(cfg => {
+      if (!cfg || cfg.ok === false) return;
+      document.getElementById('setBudget').value = cfg.swingBudgetThb || 200;
+      document.getElementById('setFrac').value = String(cfg.allowFractional);
+      document.getElementById('setFee').value = cfg.swingFeePct;
+      document.getElementById('setAgg').value = String(cfg.enableAggressive);
+      document.getElementById('setBal').value = String(cfg.enableBalanced);
+      [['setFinnhub','finnhubMasked'],['setGemini','geminiMasked'],['setTgToken','tgTokenMasked'],['setTgChat','tgChatMasked']].forEach(([id, k]) => { if (cfg[k]) document.getElementById(id).placeholder = 'ตั้งแล้ว ' + cfg[k].slice(-4); });
       document.getElementById('setGoal').value = cfg.goalThb || 100000;
       document.getElementById('setDca').value = cfg.dcaBudgetThb || 1200;
       document.getElementById('setRisk').value = cfg.swingRiskPct || 1;
       document.getElementById('setRR').value = cfg.minRR || 1.5;
       document.getElementById('setMaxOpen').value = cfg.maxOpenPositions || 3;
       document.getElementById('setWatch').value = cfg.watchlist || '';
-    }).catch(() => {});
+    }).getSettingsForUi();
   }
 
   function renderAllocDonut(positions) {
@@ -750,10 +799,10 @@
     const rEl = document.getElementById('sumRealized');
 
     const thbText = fmtThb(s.totalThb);
-    const subText = `${fmtUsd(s.totalUsd)} • FX: ${d.fx || '-'}`;
+    const subText = `${fmtUsd(s.totalUsd)} • FX: ${d.fx || '-'}${d.fxInfo && d.fxInfo.status !== 'LIVE' ? ' (ค่าเก่า/ไม่พร้อม)' : ''}`;
     const isPos = Number(s.unrealizedUsd || 0) >= 0;
     const uText = `${isPos ? '▲' : '▼'} ${fmtUsd(s.unrealizedUsd)} (${isPos ? '+' : ''}${s.unrealizedPct}%)`;
-    const rText = `Realized: ${fmtUsd(s.realizedUsd)}`;
+    const rText = `วันนี้ ${fmtUsd(s.dayUsd)} • Realized: ${fmtUsd(s.realizedUsd)} (${fmtThb(s.realizedThb)}) • แฝงรวม FX ${fmtThb(s.unrealizedThb)}`;
 
     thbEl.dataset.origText = thbText;
     subEl.dataset.origText = subText;
@@ -797,7 +846,7 @@
               ${rebalHtml}
               ${dcaBtnHtml}
             </div>
-            <div class="dim num">${p.shares} หุ้น • ทุน $${p.avgCost} • สด $${p.price}</div>
+            <div class="dim num">${p.shares} หุ้น • ทุน $${p.avgCost} • ${({LIVE:'สด',DELAYED:'ล่าช้า',STALE:'ราคาล่าสุด (ไม่สด)'})[p.freshness] || 'ค่าที่บันทึกไว้'} $${p.price}${p.freshness !== 'UNAVAILABLE' ? ` • วันนี้ ${p.changePct > 0 ? '+' : ''}${p.changePct}% • ${p.quoteTime}` : ''}</div>
           </div>
         </div>
         <div style="text-align:right;">
@@ -872,20 +921,29 @@
     }).join('');
     document.getElementById('swJournalList').innerHTML = jHtml || '<div class="muted">ยังไม่มีรายการ</div>';
 
-    const nHtml = (d.news || []).map((n, idx) => `
+    const nHtml = (d.news || []).map(n => `
       <div class="row-item">
         <div class="flex-between">
           <span style="display:flex; align-items:center; gap:6px;">
-            <strong>${escHtml(n.Symbol)}</strong>
-            <span class="pill ${n.Sentiment==='GOOD'?'good':(n.Sentiment==='BAD'?'bad':'')}" style="padding:1px 7px; font-size:0.68rem;">${escHtml(n.Sentiment)}</span>
+            <strong>${n.Symbol}</strong>
+            <span class="pill ${n.Sentiment==='GOOD'?'good':(n.Sentiment==='BAD'?'bad':'')}" style="padding:1px 7px; font-size:0.68rem;">${n.Sentiment}</span>
           </span>
-          <span class="dim num" style="font-size:0.72rem;">${escHtml(n.Time)}</span>
+          <span class="dim num" style="font-size:0.72rem;">${n.Time}</span>
         </div>
-        <div style="margin:6px 0; font-size:0.86rem;">${escHtml(n.Title)}</div>
-        <button class="btn btn-ghost btn-sm" onclick="summarizeNewsByIndex(${idx})">✨ AI สรุปข่าว</button>
-        <div id="news-ai-${idx}" class="ai-box" style="display:none; margin-top:8px;"></div>
+        <div style="margin:6px 0; font-size:0.86rem;">${n.Title}</div>
+        <button class="btn btn-ghost btn-sm" onclick="summarizeNews('${n.Symbol}', ${JSON.stringify(n.Title).replace(/"/g, '&quot;')}, '${n.Sentiment || 'NEUTRAL'}')">✨ AI สรุปข่าว</button>
       </div>`).join('');
     document.getElementById('newsList').innerHTML = nHtml || '<div class="muted">ยังไม่มีข่าว</div>';
+
+    const pts = (d.history || []).map(x => x.Total_THB);
+    const lo = Math.min(...pts), span = (Math.max(...pts) - lo) || 1;
+    document.getElementById('histChart').innerHTML = pts.length > 1
+      ? `<svg viewBox="0 0 300 90" style="width:100%"><polyline fill="none" stroke="#c084fc" stroke-width="2" points="${pts.map((v, i) => `${(i * 300 / (pts.length - 1)).toFixed(1)},${(85 - (v - lo) / span * 80).toFixed(1)}`).join(' ')}"/></svg><div class="dim">ต่ำสุด ${fmtThb(lo)} • สูงสุด ${fmtThb(lo + span)} (รวมผลของการเติมเงิน)</div>`
+      : 'ต้องมีข้อมูลอย่างน้อย 2 วัน';
+    const tx = d.txHistory || [];
+    document.getElementById('txList').innerHTML = tx.length
+      ? `<table><tr><th>วันที่</th><th>หุ้น</th><th>ฝั่ง</th><th>จำนวน</th><th>ราคา</th><th>บาท</th></tr>${tx.map(t => `<tr><td>${String(t.Date).slice(0, 10)}</td><td>${t.Symbol}</td><td>${t.Side}</td><td class="num">${t.Shares}</td><td class="num">${fmtUsd(t.Price_USD)}</td><td class="num">${fmtThb(t.THB_Amount)}</td></tr>`).join('')}</table>`
+      : 'ยังไม่มีรายการ';
 
     autoSyncPortBot();
     syncDcaFloatAndBadges();
@@ -895,9 +953,9 @@
     const box = document.getElementById('healthResult');
     box.style.display = 'block';
     box.innerHTML = '<div class="muted">กำลังวิเคราะห์สุขภาพพอร์ต...</div>';
-    callGas('aiPortfolioHealthCheck', []).then(res => {
+    server().withSuccessHandler(res => {
       box.innerHTML = res && res.text ? renderAiMarkdown(res.text) : '<span class="muted">วิเคราะห์ไม่สำเร็จ</span>';
-    }).catch(() => { box.innerHTML = '<span class="neg">เชื่อมต่อไม่สำเร็จ</span>'; });
+    }).aiPortfolioHealthCheck();
   }
 
   function submitCoreTx() {
@@ -908,37 +966,25 @@
       price: Number(document.getElementById('txPrice').value),
       feeUsd: Number(document.getElementById('txFee').value || 0)
     };
-    callGas('recordTransaction', [tx]).then(res => {
-      if (res && res.ok) { toast('บันทึกสำเร็จ'); toggleCard('txFormCard'); loadDashboard(true); }
-      else toast((res && res.error) || 'บันทึกไม่สำเร็จ');
-    }).catch(e => toast(e.message));
+    const sig = JSON.stringify(tx);
+    if (!gTxKey || gTxKey.sig !== sig) gTxKey = { sig, id: 'TX-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) };
+    tx.idempotencyKey = gTxKey.id;
+    server().withSuccessHandler(res => {
+      if (res && res.ok) { gTxKey = null; toast('บันทึกสำเร็จ'); toggleCard('txFormCard'); loadDashboard(true); }
+      else toast(res.error || 'บันทึกไม่สำเร็จ');
+    }).recordTransaction(tx);
   }
 
   function runRadar(force) {
-    if (!force && !gRadar) {
-      try {
-        const raw = localStorage.getItem(RADAR_CACHE_KEY);
-        if (raw) {
-          const cached = JSON.parse(raw);
-          if (cached && cached.ok) {
-            gRadar = cached;
-            document.getElementById('radarNote').textContent = cached.note + ' • ' + cached.updatedAt + ' (แคช)';
-            renderRadar();
-          }
-        }
-      } catch (e) {}
-    }
-
     const btn = document.getElementById('btnScanRadar');
     btn.disabled = true; btn.textContent = 'กำลังสแกน...';
-    callGas('scanRadar', [!!force]).then(res => {
+    server().withSuccessHandler(res => {
       btn.disabled = false; btn.textContent = 'สแกนใหม่';
-      if (!res || !res.ok) { if (!gRadar) toast('สแกนไม่สำเร็จ'); return; }
+      if (!res || !res.ok) { toast('สแกนไม่สำเร็จ'); return; }
       gRadar = res;
-      try { localStorage.setItem(RADAR_CACHE_KEY, JSON.stringify(res)); } catch (e) {}
       document.getElementById('radarNote').textContent = res.note + ' • ' + res.updatedAt;
       renderRadar();
-    }).catch(() => { btn.disabled = false; btn.textContent = 'สแกนใหม่'; });
+    }).withFailureHandler(() => { btn.disabled = false; btn.textContent = 'สแกนใหม่'; }).scanRadar(!!force, document.getElementById('radarSector').value);
   }
 
   function switchRadarMode(m) {
@@ -957,7 +1003,7 @@
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <strong>${x.symbol}</strong>
             <span class="pill info num" style="padding:1px 7px; font-size:0.68rem;">Score ${x.score}</span>
-            <span class="pill ${x.canOpen ? 'good' : 'warn'}" style="padding:1px 7px; font-size:0.68rem;">${x.thStatus}</span>
+            <span class="pill ${x.earningsRisk ? 'bad' : (x.canOpen ? 'good' : 'warn')}" style="padding:1px 7px; font-size:0.68rem;">${x.thStatus}</span>
           </div>
           <button class="btn btn-sm btn-green" onclick="fillSwingFromRadar('${x.symbol}',${x.entry},${x.shares},${x.sl},${x.tp1},${x.tp2},'${x.mode}')">เปิดไม้</button>
         </div>
@@ -967,7 +1013,9 @@
             ${gBizCache[x.symbol] || ''}
           </div>
         </div>
-        <div class="dim num" style="margin-top:6px;">เข้า $${x.entry} • SL $${x.sl} • TP1 $${x.tp1} • R:R 1:${x.rr} • แนะนำ ${x.shares} หุ้น</div>
+        <div class="dim num" style="margin-top:6px;">เข้า $${x.entry} • SL $${x.sl} • TP1 $${x.tp1} • R:R 1:${x.rr} (หลังค่าธรรมเนียม 1:${x.netRr}) • ${x.shares} หุ้น ≈ ${fmtThb(x.estCostThb)} • ถ้าโดน SL เสียราว ฿${x.maxLossThb}</div>
+        <div class="dim">${x.targetNote} • ข้อมูล ${x.quoteTime}</div>
+        <div class="dim">ความเสี่ยง: ${x.riskNote}</div>
         <div class="muted" style="margin-top:2px;">${x.reason}</div>
       </div>`).join('');
     document.getElementById('radarList').innerHTML = html || '<div class="muted">ไม่พบสัญญาณที่เข้าเกณฑ์</div>';
@@ -979,13 +1027,14 @@
     if (gBizCache[sym]) { box.style.display = box.style.display === 'none' ? 'block' : 'none'; return; }
     box.style.display = 'block';
     box.innerHTML = 'กำลังให้ AI สรุปข้อมูลบริษัท...';
-    callGas('aiGetCompanySummary', [sym]).then(res => {
+    server().withSuccessHandler(res => {
       const txt = (res && res.text)
         ? escHtml(res.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')
         : 'ไม่สามารถดึงข้อมูลได้';
-      gBizCache[sym] = txt;
-      box.innerHTML = txt;
-    }).catch(() => { box.innerHTML = 'ดึงข้อมูลไม่สำเร็จ ลองกดอีกครั้งครับ'; });
+      const shown = res && res.ok ? txt + '<br><em>จากความรู้ของ AI ไม่ใช่ข้อมูลสด</em>' : txt;
+      if (res && res.ok) gBizCache[sym] = shown;
+      box.innerHTML = shown;
+    }).withFailureHandler(() => { box.innerHTML = 'ดึงข้อมูลไม่สำเร็จ ลองกดอีกครั้งครับ'; }).aiGetCompanySummary(sym);
   }
 
   function fillSwingFromRadar(sym, entry, shares, sl, tp1, tp2, strat) {
@@ -1005,10 +1054,10 @@
   function submitCapital() {
     const t = document.getElementById('capType').value;
     const amt = Number(document.getElementById('capAmt').value);
-    callGas('recordSwingCapital', [t, amt, '']).then(res => {
+    server().withSuccessHandler(res => {
       if (res && res.ok) { toast('อัปเดตทุน Swing สำเร็จ'); loadDashboard(true); }
-      else toast((res && res.error) || 'ผิดพลาด');
-    }).catch(e => toast(e.message));
+      else toast(res.error || 'ผิดพลาด');
+    }).recordSwingCapital(t, amt, '');
   }
 
   function runAiCheckSwing() {
@@ -1023,11 +1072,11 @@
     };
     box.style.display = 'block';
     box.innerHTML = '<div class="muted">AI กำลังตรวจแผนเทรด...</div>';
-    callGas('aiCheckSwingPlan', [payload]).then(res => {
+    server().withSuccessHandler(res => {
       box.innerHTML = res && res.text ? renderAiMarkdown(res.text) : '<span class="muted">ตรวจแผนไม่สำเร็จ</span>';
-    }).catch(err => {
+    }).withFailureHandler(err => {
       box.innerHTML = `<span class="neg">Error: ${escHtml(err.message || err)}</span>`;
-    });
+    }).aiCheckSwingPlan(payload);
   }
 
   function submitOpenSwing() {
@@ -1042,111 +1091,41 @@
       tp2Price: Number(document.getElementById('swTp2').value),
       entryReason: document.getElementById('swReason').value
     };
-    callGas('openSwingTrade', [payload]).then(res => {
+    server().withSuccessHandler(res => {
       if (res && res.ok) { toast('เปิดไม้ Swing สำเร็จ'); loadDashboard(true); }
-      else toast((res && res.error) || 'เปิดไม้ไม่สำเร็จ');
-    }).catch(e => toast(e.message));
+      else toast(res.error || 'เปิดไม้ไม่สำเร็จ');
+    }).openSwingTrade(payload);
   }
 
   function promptCloseSwing(id, sym, curPx) {
     const px = prompt(`ปิดไม้ ${sym} ที่ราคา USD เท่าไหร่?`, curPx);
     if (!px) return;
-    callGas('closeSwingTrade', [id, Number(px), 'ปิดจากหน้าเว็บ']).then(res => {
+    server().withSuccessHandler(res => {
       if (res && res.ok) { toast(`ปิดไม้ ${sym} เรียบร้อย (PnL $${res.pnlUsd})`); loadDashboard(true); }
-      else toast((res && res.error) || 'ปิดไม้ไม่สำเร็จ');
-    }).catch(e => toast(e.message));
+      else toast(res.error || 'ปิดไม้ไม่สำเร็จ');
+    }).closeSwingTrade(id, Number(px), 'ปิดจากหน้าเว็บ');
   }
 
   function runAiSingle() {
     const sym = document.getElementById('aiSingleSym').value;
     const box = document.getElementById('aiStockResult');
     box.style.display = 'block'; box.innerHTML = '<div class="muted">กำลังวิเคราะห์...</div>';
-    callGas('aiAnalyzeSingleStock', [sym]).then(res => { box.innerHTML = renderAiMarkdown(res.text || 'ผิดพลาด'); }).catch(() => { box.innerHTML = '<span class="neg">เชื่อมต่อไม่สำเร็จ</span>'; });
+    server().withSuccessHandler(res => { box.innerHTML = renderAiMarkdown(res.text || 'ผิดพลาด'); }).aiAnalyzeSingleStock(sym);
   }
   function runAiCompare() {
     const syms = document.getElementById('aiCmpSyms').value;
     const box = document.getElementById('aiStockResult');
     box.style.display = 'block'; box.innerHTML = '<div class="muted">กำลังเปรียบเทียบ...</div>';
-    callGas('aiCompareStocks', [syms]).then(res => { box.innerHTML = renderAiMarkdown(res.text || 'ผิดพลาด'); }).catch(() => { box.innerHTML = '<span class="neg">เชื่อมต่อไม่สำเร็จ</span>'; });
+    server().withSuccessHandler(res => { box.innerHTML = renderAiMarkdown(res.text || 'ผิดพลาด'); }).aiCompareStocks(syms);
   }
   function refreshNews() {
     toast('กำลังดึงข่าวใหม่...');
-    callGas('fetchAndSaveNews', []).then(res => { toast(`ดึงข่าวใหม่ ${res.count || 0} ข่าว`); loadDashboard(true); }).catch(() => toast('ดึงข่าวไม่สำเร็จ'));
+    server().withSuccessHandler(res => { toast(res.ok === false ? res.error : `ดึงข่าวใหม่ ${res.count || 0} ข่าว`); loadDashboard(true); }).fetchAndSaveNews();
   }
-
-  function normalizeSentimentCode(val) {
-    const s = String(val || '').toUpperCase();
-    if (s.includes('GOOD') || s.includes('BULL') || s.includes('ดี') || s.includes('บวก')) return 'GOOD';
-    if (s.includes('BAD') || s.includes('BEAR') || s.includes('ไม่ดี') || s.includes('ลบ')) return 'BAD';
-    return 'NEUTRAL';
+  function summarizeNews(sym, title, sentimentHint) {
+    toast('AI กำลังสรุปข่าว...');
+    server().withSuccessHandler(res => { alert(`[AI สรุปข่าว ${sym}] (จากพาดหัวข่าวเท่านั้น)\n\n${res.text}`); }).aiSummarizeNews(sym, title, '', sentimentHint || 'NEUTRAL');
   }
-
-  function getAnalystBadgeHtml(val, prefix) {
-    const code = normalizeSentimentCode(val);
-    const map = {
-      GOOD:    { cls: 'good', text: 'ดี (Bullish)' },
-      BAD:     { cls: 'bad',  text: 'ไม่ดี (Bearish)' },
-      NEUTRAL: { cls: 'info', text: 'กลางๆ (Neutral)' }
-    };
-    const m = map[code] || map.NEUTRAL;
-    return `<span class="pill ${m.cls}">${escHtml(prefix)}: ${m.text}</span>`;
-  }
-
-  function extractAnalystVerdict(text, fallbackCode) {
-    const t = String(text || '');
-    if (/ไม่ดี|เชิงลบ|แง่ลบ|bearish|bad/i.test(t) && !/ไม่มีผลกระทบ|ไม่ได้แย่/.test(t)) {
-      return { code: 'BAD', label: 'ไม่ดี' };
-    }
-    if (/ข่าวดี|เชิงบวก|แง่บวก|bullish|good/i.test(t)) {
-      return { code: 'GOOD', label: 'ดี' };
-    }
-    if (/กลางๆ|neutral/i.test(t)) {
-      return { code: 'NEUTRAL', label: 'กลางๆ' };
-    }
-    const fb = normalizeSentimentCode(fallbackCode);
-    return { code: fb, label: fb === 'GOOD' ? 'ดี' : (fb === 'BAD' ? 'ไม่ดี' : 'กลางๆ') };
-  }
-
-  function summarizeNewsByIndex(idx) {
-    const n = (gDash && gDash.news) ? gDash.news[idx] : null;
-    if (!n) { toast('ไม่พบข้อมูลข่าวนี้'); return; }
-    const box = document.getElementById('news-ai-' + idx);
-    if (box) {
-      box.style.display = 'block';
-      box.innerHTML = '<div class="muted">✨ AI กำลังสรุปข่าว + ประเมินมุมมองนักวิเคราะห์...</div>';
-    }
-
-    const rawSent = String(n.Sentiment || 'NEUTRAL').toUpperCase();
-    const tagBadge = getAnalystBadgeHtml(n.AnalystView || n.Analyst_Sentiment || rawSent, 'ป้ายข่าว');
-
-    callGas('aiSummarizeNews', [n.Symbol, n.Title, n.Url || '', rawSent]).then(res => {
-      if (!box) return;
-      const aiText = (res && res.text) ? String(res.text) : '';
-      if (!aiText) {
-        box.innerHTML = '<span class="muted">สรุปข่าวไม่สำเร็จ</span>';
-        return;
-      }
-
-      const aiView = extractAnalystVerdict(aiText, rawSent);
-      const aiBadge = getAnalystBadgeHtml(aiView.code, 'AI ประเมิน');
-      const mismatchNote = (rawSent !== aiView.code)
-        ? `<div class="dim" style="margin-top:6px; color:#fbbf24;">⚠ ป้ายข่าวเดิม (${escHtml(rawSent)}) ไม่ตรงกับที่ AI ประเมิน (${escHtml(aiView.label)})</div>`
-        : '';
-
-      box.innerHTML = `
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-          ${tagBadge}
-          ${aiBadge}
-        </div>
-        ${renderAiMarkdown(aiText)}
-        ${mismatchNote}
-      `;
-    }).catch(() => {
-      if (box) box.innerHTML = '<span class="neg">เชื่อมต่อ AI ไม่สำเร็จ ลองกดอีกครั้งครับ</span>';
-      else toast('สรุปไม่สำเร็จ');
-    });
-  }
-
   function submitSettings() {
     const cfg = {
       goalThb: Number(document.getElementById('setGoal').value),
@@ -1154,11 +1133,20 @@
       swingRiskPct: Number(document.getElementById('setRisk').value),
       minRR: Number(document.getElementById('setRR').value),
       maxOpenPositions: Number(document.getElementById('setMaxOpen').value),
-      watchlist: document.getElementById('setWatch').value
+      watchlist: document.getElementById('setWatch').value,
+      swingBudgetThb: Number(document.getElementById('setBudget').value),
+      allowFractional: document.getElementById('setFrac').value === 'true',
+      swingFeePct: Number(document.getElementById('setFee').value),
+      enableAggressive: document.getElementById('setAgg').value === 'true',
+      enableBalanced: document.getElementById('setBal').value === 'true',
+      finnhub: document.getElementById('setFinnhub').value, gemini: document.getElementById('setGemini').value,
+      tgToken: document.getElementById('setTgToken').value, tgChat: document.getElementById('setTgChat').value,
+      tgSecret: document.getElementById('setTgSecret').value
     };
-    callGas('saveSettings', [cfg]).then(res => {
-      if (res && res.ok) { toast('บันทึกการตั้งค่าแล้ว'); loadDashboard(true); }
-    }).catch(e => toast(e.message));
+    server().withSuccessHandler(res => {
+      if (res && res.ok) { ['setFinnhub','setGemini','setTgToken','setTgChat','setTgSecret'].forEach(i => document.getElementById(i).value = ''); toast('บันทึกการตั้งค่าแล้ว'); loadDashboard(true); }
+      else toast(res.error || 'บันทึกไม่สำเร็จ');
+    }).saveSettings(cfg);
   }
 
   function setPortBotMood(mode) {
@@ -1204,6 +1192,10 @@
       const closeMins = 16 * 60;
       const isWeekday = day >= 1 && day <= 5;
       const isOpen = isWeekday && mins >= openMins && mins < closeMins;
+      const ms = gDash && gDash.market_status;
+      if (ms && ms.session === 'CLOSED' && ms.et_date === now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) && ms.label.includes('วันหยุด')) {
+        badge.textContent = 'ปิดวันหยุด'; badge.className = 'pill warn'; return;
+      }
 
       if (isOpen) {
         const left = closeMins - mins;
@@ -1228,34 +1220,15 @@
   const DCA_TARGETS = { NVDA: 50, AMZN: 30, GOOGL: 20 };
 
   function calcAutoRebalanceDca(addUsd, holdings) {
-    const totalVal = holdings.reduce((s, h) => s + (h.valueUsd || 0), 0);
-    const totalAfter = totalVal + addUsd;
-    const items = holdings.map(h => {
-      const curPct = totalVal > 0 ? (h.valueUsd / totalVal) * 100 : 0;
-      const gap = Math.max(0, h.targetPct - curPct);
-      const redBoost = (h.pnlPct || 0) < 0 ? 1.25 : 1;
-      return { sym: h.sym, valueUsd: h.valueUsd, targetPct: h.targetPct, curPct, gap, score: gap * redBoost };
-    });
-    const scoreSum = items.reduce((s, x) => s + x.score, 0);
-    let alloc = items.map(x => ({
-      sym: x.sym,
-      add: scoreSum <= 0 ? addUsd * (x.targetPct / 100) : addUsd * (x.score / scoreSum),
-      curPct: x.curPct
-    }));
-    const cap = addUsd * 0.65;
-    let leftover = 0;
-    alloc = alloc.map(a => a.add > cap ? (leftover += a.add - cap, { sym: a.sym, add: cap, curPct: a.curPct }) : a);
-    if (leftover > 0) {
-      const tMap = Object.fromEntries(holdings.map(h => [h.sym, h.targetPct]));
-      const others = alloc.filter(a => a.add < cap);
-      const otherSum = others.reduce((s, a) => s + (tMap[a.sym] || 0), 0) || 1;
-      alloc = alloc.map(a => a.add >= cap ? a : { sym: a.sym, add: a.add + leftover * ((tMap[a.sym] || 0) / otherSum), curPct: a.curPct });
-    }
-    return alloc.map(a => {
-      const orig = holdings.find(h => h.sym === a.sym);
-      const afterPct = totalAfter > 0 ? (((orig.valueUsd || 0) + a.add) / totalAfter) * 100 : 0;
-      return { sym: a.sym, addUsd: +a.add.toFixed(2), beforePct: +a.curPct.toFixed(1), afterPct: +afterPct.toFixed(1), targetPct: orig.targetPct };
-    });
+    const total = holdings.reduce((s, h) => s + (h.valueUsd || 0), 0), after = total + addUsd;
+    const min = gDash && gDash.fx ? 50 / gDash.fx : 0;
+    const gaps = holdings.map(h => Math.max(0, h.targetPct / 100 * after - h.valueUsd));
+    const sum = gaps.reduce((a, b) => a + b, 0);
+    const amt = gaps.map(g => sum > 0 && addUsd >= min ? addUsd * g / sum : 0);
+    const top = amt.indexOf(Math.max(...amt));
+    amt.forEach((v, i) => { if (i !== top && v > 0 && v < min) { amt[top] += v; amt[i] = 0; } });
+    return holdings.map((h, i) => ({ sym: h.sym, addUsd: +amt[i].toFixed(2), targetPct: h.targetPct,
+      beforePct: +(total > 0 ? h.valueUsd / total * 100 : 0).toFixed(1), afterPct: +(after > 0 ? (h.valueUsd + amt[i]) / after * 100 : 0).toFixed(1) }));
   }
 
   function getLiveHoldings() {
@@ -1266,11 +1239,7 @@
         pnlPct: Number(p.pnlPct || 0), targetPct: DCA_TARGETS[p.symbol] || 0
       }));
     }
-    return [
-      { sym: 'NVDA',  shares: 1.6915236, avg: 174.6175, price: 141.83, valueUsd: 240,  pnlPct: -18.78, targetPct: 50 },
-      { sym: 'AMZN',  shares: 0.542947,  avg: 223.8396, price: 274.21, valueUsd: 149,  pnlPct: 22.5,   targetPct: 30 },
-      { sym: 'GOOGL', shares: 0.3403402, avg: 299.0218, price: 292.91, valueUsd: 99.5, pnlPct: -2.04,  targetPct: 20 }
-    ];
+    return [];
   }
 
   let dcaModalEl = null;
@@ -1324,6 +1293,7 @@
     const m = ensureDcaModal();
     const list = getLiveHoldings();
     const h = list.find(x => x.sym === sym) || list[0];
+    if (!h) { m.querySelector('#dcaSyncOut').textContent = 'ยังไม่มีข้อมูลพอร์ต กรุณารอโหลดหรือกดรีเฟรช'; return; }
     m.querySelector('#dcaSyncTicker').value = h.sym;
     m.querySelector('#dcaSyncShares').value = h.shares;
     m.querySelector('#dcaSyncAvg').value = h.avg;
@@ -1352,12 +1322,21 @@
   }
 
   function syncDcaFloatAndBadges() {
-    const oldBtn = document.getElementById('dcaSyncBtn');
-    if (oldBtn) oldBtn.remove();
-    if (dcaFloatBtn) dcaFloatBtn.style.display = 'none';
+    if (!dcaFloatBtn) {
+      dcaFloatBtn = document.createElement('button');
+      dcaFloatBtn.id = 'dcaSyncBtn';
+      dcaFloatBtn.type = 'button';
+      dcaFloatBtn.style.cssText = 'position:fixed;right:14px;bottom:84px;z-index:999;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);';
+      dcaFloatBtn.addEventListener('click', () => openDcaFor('NVDA'));
+      document.body.appendChild(dcaFloatBtn);
+    }
 
     const eyeFill = (document.getElementById('pbEyeL')?.getAttribute('fill') || '').toLowerCase();
     const isRed = eyeFill.includes('fb7185');
+    dcaFloatBtn.textContent = isRed ? '🚨 DCA ถัวด่วน' : '🧮 DCA';
+    dcaFloatBtn.style.background = isRed ? 'rgba(251,113,133,0.22)' : '#241342';
+    dcaFloatBtn.style.border = isRed ? '1px solid rgba(251,113,133,0.85)' : '1px solid rgba(192,132,252,0.55)';
+    dcaFloatBtn.style.color = isRed ? '#fecdd3' : '#f3e8ff';
 
     if (dcaModalEl) {
       const note = dcaModalEl.querySelector('#dcaMoodNote');
@@ -1373,9 +1352,6 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    const apiIn = document.getElementById('apiUrlInput');
-    if (apiIn && API_URL) apiIn.value = API_URL;
-
     const pBtn = document.getElementById('privacyToggleBtn');
     if (pBtn) {
       pBtn.addEventListener('click', () => {
@@ -1389,6 +1365,10 @@
     syncDcaFloatAndBadges();
     loadDashboard(false);
     setInterval(updateMarketCountdown, 30000);
+    setInterval(() => {
+      const b = document.getElementById('mktBadge');
+      if (!document.hidden && b && b.classList.contains('open')) loadDashboard(false, true);
+    }, 180000);
   });
 </script>
 </body>
