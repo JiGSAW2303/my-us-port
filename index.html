@@ -1021,19 +1021,23 @@
     document.getElementById('posList').innerHTML = posHtml || '<div class="muted">ยังไม่มีข้อมูลหุ้น</div>';
     renderAllocDonut(d.positions);
 
-    document.getElementById('dcaBudgetLabel').textContent = `งบ ${fmtThb(d.dcaBudgetThb)}`;
-    const dcaHtml = (d.dcaRebalance || []).map(x => `
-      <div class="row-item flex-between">
-        <div>
-          <strong>${x.symbol}</strong> <span class="dim num">${x.currentPct}% / เป้า ${x.targetPct}%</span>
-          <div class="dim num">ส่วนต่าง <span class="${x.diffPct < 0 ? 'neg' : 'pos'}">${x.diffPct > 0 ? '+' : ''}${x.diffPct}%</span></div>
-        </div>
-        <div style="text-align:right;">
-          <strong class="pos num">${fmtThb(x.suggestedThb)}</strong>
-          <div class="dim num">${x.suggestedPct}% ของงบ</div>
-        </div>
-      </div>`).join('');
-    document.getElementById('dcaList').innerHTML = dcaHtml || '<div class="muted">-</div>';
+    const dcaBudgetEl = document.getElementById('dcaBudgetLabel');
+    if (dcaBudgetEl) dcaBudgetEl.textContent = `งบ ${fmtThb(d.dcaBudgetThb)}`;
+    const dcaListEl = document.getElementById('dcaList');
+    if (dcaListEl) {
+      const dcaHtml = (d.dcaRebalance || []).map(x => `
+        <div class="row-item flex-between">
+          <div>
+            <strong>${x.symbol}</strong> <span class="dim num">${x.currentPct}% / เป้า ${x.targetPct}%</span>
+            <div class="dim num">ส่วนต่าง <span class="${x.diffPct < 0 ? 'neg' : 'pos'}">${x.diffPct > 0 ? '+' : ''}${x.diffPct}%</span></div>
+          </div>
+          <div style="text-align:right;">
+            <strong class="pos num">${fmtThb(x.suggestedThb)}</strong>
+            <div class="dim num">${x.suggestedPct}% ของงบ</div>
+          </div>
+        </div>`).join('');
+      dcaListEl.innerHTML = dcaHtml || '<div class="muted">-</div>';
+    }
 
     const earnHtml = (d.earningsCalendar || []).map(e => `
       <div class="row-item flex-between">
