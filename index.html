@@ -1705,7 +1705,15 @@
   function renderRadar() {
     if (!gRadar) return;
     const list = gRadarMode === 'AGG' ? (gRadar.aggressive || []) : (gRadar.balanced || []);
-    const html = list.map(x => `
+    const fx = Number((gDash && gDash.fx) || 34);
+    const html = list.map(x => {
+      const entry = Number(x.entry || 0);
+      const sl = Number(x.sl || 0);
+      const tp1 = Number(x.tp1 || 0);
+      const shares = Number(x.shares || 0);
+      const lossThb = Number(x.maxLossThb || ((entry - sl) * shares * fx));
+      const gainThb = Math.max(0, (tp1 - entry) * shares * fx);
+      return `
       <div class="row-item">
         <div class="flex-between">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -1722,11 +1730,22 @@
             ${gBizCache[x.symbol] || ''}
           </div>
         </div>
-        <div class="dim num" style="margin-top:6px;">เข้า $${x.entry} • SL $${x.sl} • TP1 $${x.tp1} • R:R 1:${x.rr} (หลังค่าธรรมเนียม 1:${x.netRr}) • ${x.shares} หุ้น ≈ ${fmtThb(x.estCostThb)} • ถ้าโดน SL เสียราว ฿${x.maxLossThb}</div>
+        <div class="grid-2" style="margin-top:8px; gap:6px;">
+          <div style="padding:6px 10px; border-radius:12px; background:rgba(251,113,133,0.12); border:1px solid rgba(251,113,133,0.3); display:flex; justify-content:space-between; align-items:center;">
+            <span class="dim" style="font-size:0.7rem; color:#fecdd3;">ถ้าโดน SL</span>
+            <strong class="neg num" style="font-size:0.84rem;">-฿${lossThb.toFixed(2)}</strong>
+          </div>
+          <div style="padding:6px 10px; border-radius:12px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.3); display:flex; justify-content:space-between; align-items:center;">
+            <span class="dim" style="font-size:0.7rem; color:#a7f3d0;">ถ้าถึง TP1</span>
+            <strong class="pos num" style="font-size:0.84rem;">+฿${gainThb.toFixed(2)}</strong>
+          </div>
+        </div>
+        <div class="dim num" style="margin-top:6px;">เข้า $${x.entry} • SL $${x.sl} • TP1 $${x.tp1} • R:R 1:${x.rr} (หลังค่าธรรมเนียม 1:${x.netRr}) • ${x.shares} หุ้น ≈ ${fmtThb(x.estCostThb)}</div>
         <div class="dim">${x.targetNote} • ข้อมูล ${x.quoteTime}</div>
         <div class="dim">ความเสี่ยง: ${x.riskNote}</div>
         <div class="muted" style="margin-top:2px;">${x.reason}</div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     document.getElementById('radarList').innerHTML = html || '<div class="muted">ไม่พบสัญญาณที่เข้าเกณฑ์</div>';
   }
 
