@@ -1524,10 +1524,13 @@
 
     const jHtml = (d.journal || []).map(j => {
       const isOpen = String(j.Status).toUpperCase() === 'OPEN';
-      const pnl = isOpen ? ((Number(j.curPrice || j.Entry_Price) - Number(j.Entry_Price)) * Number(j.Shares)) : Number(j.PnL_USD || 0);
+      const entry = Number(j.Entry_Price || 0);
+      const curPx = Number(j.curPrice || entry);
+      const pnl = isOpen ? ((curPx - entry) * Number(j.Shares)) : Number(j.PnL_USD || 0);
+      const pnlPct = (isOpen && entry > 0) ? (((curPx - entry) / entry) * 100) : 0;
       const isLossClosed = !isOpen && pnl < 0;
       const coachBtn = isLossClosed
-        ? `<button class="btn btn-sm btn-ai" style="margin-top:4px; padding:3px 8px; font-size:0.68rem;" onclick="runPostTradeCoach('${j.Symbol}',${Number(j.Entry_Price||0)},${Number(j.SL_Price||0)},${Number(j.TP1_Price||0)},${Number(j.Exit_Price||0)},${pnl.toFixed(2)},${Number(j.Holding_Days||0)},'${escHtml(j.Strategy||'BALANCED')}')">🧠 วิเคราะห์จุดพลาด</button>`
+        ? `<button class="btn btn-sm btn-ai" style="margin-top:4px; padding:3px 8px; font-size:0.68rem;" onclick="runPostTradeCoach('${j.Symbol}',${entry},${Number(j.SL_Price||0)},${Number(j.TP1_Price||0)},${Number(j.Exit_Price||0)},${pnl.toFixed(2)},${Number(j.Holding_Days||0)},'${escHtml(j.Strategy||'BALANCED')}')">🧠 วิเคราะห์จุดพลาด</button>`
         : '';
       return `
         <div class="row-item flex-between">
@@ -1535,13 +1538,14 @@
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <strong>${j.Symbol}</strong>
               <span class="pill ${isOpen ? 'info' : ''}" style="padding:1px 7px; font-size:0.68rem;">${j.Status}</span>
+              ${isOpen ? `<span class="pill num ${curPx >= entry ? 'good' : 'bad'}" style="padding:1px 7px; font-size:0.68rem;">ล่าสุด $${curPx.toFixed(2)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)</span>` : ''}
               <span class="dim" style="font-size:0.72rem;">${j.Thesis_Tag || j.Strategy || ''}</span>
             </div>
             <div class="dim num">${j.Shares} หุ้น • เข้า $${j.Entry_Price} • SL $${j.SL_Price} • TP1 $${j.TP1_Price}</div>
           </div>
           <div style="text-align:right;">
             <div class="${pnl >= 0 ? 'pos' : 'neg'} num" style="font-weight:700; font-size:0.88rem;">${fmtUsd(pnl)}</div>
-            ${isOpen ? `<button class="btn btn-sm btn-ghost" style="margin-top:4px; padding:3px 8px; font-size:0.7rem;" onclick="promptCloseSwing('${j.Trade_ID}','${j.Symbol}',${j.curPrice || j.Entry_Price})">ปิดไม้</button>` : `<div class="dim num" style="font-size:0.7rem;">R: ${j.R_Multiple || 0}</div>${coachBtn}`}
+            ${isOpen ? `<button class="btn btn-sm btn-ghost" style="margin-top:4px; padding:3px 8px; font-size:0.7rem;" onclick="promptCloseSwing('${j.Trade_ID}','${j.Symbol}',${curPx})">ปิดไม้</button>` : `<div class="dim num" style="font-size:0.7rem;">R: ${j.R_Multiple || 0}</div>${coachBtn}`}
           </div>
         </div>`;
     }).join('');
