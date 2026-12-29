@@ -10,26 +10,28 @@
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0c0816;
-      --bg-glow: radial-gradient(circle at 80% 0%, rgba(168, 85, 247, 0.22), transparent 45%),
-                 radial-gradient(circle at 10% 30%, rgba(236, 72, 153, 0.12), transparent 40%);
-      --surface: rgba(24, 17, 42, 0.85);
-      --surface-2: rgba(36, 25, 62, 0.78);
-      --border: rgba(192, 132, 252, 0.18);
-      --border-strong: rgba(192, 132, 252, 0.34);
-      --text: #faf5ff;
-      --muted: #c4b5fd;
-      --dim: #9d8cc7;
-      --accent: #c084fc;
-      --accent-pink: #f472b6;
-      --cyan: #38bdf8;
-      --green: #34d399;
-      --green-bg: rgba(52, 211, 153, 0.14);
+      --bg: #0c061d;
+      --bg-glow:
+        radial-gradient(ellipse 85% 50% at 88% -8%, rgba(192, 132, 252, 0.42), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 8% 18%, rgba(244, 114, 182, 0.28), transparent 55%),
+        radial-gradient(ellipse 55% 40% at 50% 96%, rgba(45, 212, 191, 0.16), transparent 60%);
+      --surface: rgba(30, 16, 62, 0.68);
+      --surface-2: rgba(54, 28, 102, 0.54);
+      --border: rgba(233, 213, 255, 0.19);
+      --border-strong: rgba(240, 171, 252, 0.42);
+      --text: #fdf4ff;
+      --muted: #e9d5ff;
+      --dim: #b794f4;
+      --accent: #d8b4fe;
+      --accent-pink: #ff6ad5;
+      --cyan: #5eead4;
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.16);
       --red: #fb7185;
-      --red-bg: rgba(251, 113, 133, 0.14);
-      --amber: #fbbf24;
-      --amber-bg: rgba(251, 191, 36, 0.14);
-      --radius: 22px;
+      --red-bg: rgba(251, 113, 133, 0.18);
+      --amber: #fde047;
+      --amber-bg: rgba(253, 224, 71, 0.16);
+      --radius: 28px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,21 +43,141 @@
       background-image: var(--bg-glow);
       background-attachment: fixed;
       color: var(--text);
-      padding-bottom: 112px;
+      padding-bottom: 118px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    .num { font-family: 'Kanit', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .num { font-family: 'Kanit', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.015em; }
 
     .header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(12, 8, 22, 0.82);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(16, 8, 38, 0.72);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(240, 171, 252, 0.2);
       padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.06rem; letter-spacing: -0.01em; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 14px;
+      background: linear-gradient(135deg, #a855f7 0%, #ff6ad5 100%);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; box-shadow: 0 4px 18px rgba(255, 106, 213, 0.45), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.06rem; letter-spacing: -0.01em; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(192,132,252,0.32), rgba(244,114,182,0.22));
+      border: 1px solid rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 28px; }
+    .page { display: none; animation: fadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 17px;
+      margin-bottom: 13px;
+      box-shadow: 0 12px 32px rgba(9, 2, 24, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(142deg, rgba(168, 85, 247, 0.58) 0%, rgba(76, 29, 149, 0.88) 52%, rgba(28, 12, 58, 0.96) 100%);
+      border: 1.5px solid rgba(245, 208, 254, 0.42);
+      border-radius: 30px;
+      padding: 20px 18px 18px;
+      margin-bottom: 13px;
+      box-shadow: 0 18px 46px rgba(192, 132, 252, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.32);
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -55px; right: -35px;
+      width: 190px; height: 190px;
+      background: radial-gradient(circle, rgba(255, 106, 213, 0.42), transparent 68%);
+      pointer-events: none;
+    }
+    .hero-val {
+      font-size: 2.42rem; font-weight: 700; line-height: 1.06; margin: 5px 0 4px;
+      letter-spacing: -0.025em;
+      text-shadow: 0 2px 22px rgba(255, 106, 213, 0.38);
+    }
+    .progress { height: 10px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin-top: 7px; border: 1px solid rgba(255,255,255,0.1); }
+    .progress > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #c084fc, #ff6ad5, #5eead4); box-shadow: 0 0 14px rgba(255,106,213,0.55); transition: width 0.5s ease; }
+
+    .btn {
+      border: none; border-radius: 18px; padding: 11px 15px;
+      font-family: inherit; font-weight: 600; font-size: 0.84rem;
+      cursor: pointer; background: var(--text); color: #2e1065;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s, box-shadow 0.18s;
+    }
+    .btn:active { transform: scale(0.95); opacity: 0.92; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ai {
+      background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 55%, #f43f5e 100%);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+    .btn-ghost {
+      background: rgba(58, 30, 108, 0.68);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -60px; right: -40px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-val {
+      font-size: 2.38rem; font-weight: 700; line-height: 1.06; margin: 5px 0 4px;
+      letter-spacing: -0.025em;
+      text-shadow: 0 2px 18px rgba(192, 132, 252, 0.28);
+    }
+    .pnl-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 99px; font-size: 0.82rem; font-weight: 600; backdrop-filter: blur(8px); }
+    .pnl-pill.pos { background: var(--green-bg); color: var(--green); border: 1px solid rgba(52,211,153,0.35); box-shadow: 0 0 14px rgba(52,211,153,0.12); }
+    .pnl-pill.neg { background: var(--red-bg); color: var(--red); border: 1px solid rgba(251,113,133,0.35); box-shadow: 0 0 14px rgba(251,113,133,0.12); }
+
+    .progress { height: 9px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-top: 7px; border: 1px solid rgba(255,255,255,0.06); }
+    .progress > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #a855f7, #ec4899, #38bdf8); box-shadow: 0 0 12px rgba(236,72,153,0.45); transition: width 0.5s ease; }
+
+    .btn {
+      border: none; border-radius: 15px; padding: 11px 15px;
+      font-family: inherit; font-weight: 600; font-size: 0.84rem;
+      cursor: pointer; background: var(--text); color: #1e1038;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s, box-shadow 0.18s;
+    }
+    .btn:active { transform: scale(0.95); opacity: 0.92; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ai {
+      background: linear-gradient(135deg, #9333ea 0%, #db2777 100%);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 8px 22px rgba(168, 85, 247, 0.42), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .btn-ghost {
+      background: rgba(36, 25, 62, 0.72);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
     }
     .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 1.08rem; letter-spacing: -0.01em; }
     .brand-logo {
@@ -115,10 +237,30 @@
       position: absolute;
       top: 10px;
       right: 12px;
-      filter: drop-shadow(0 6px 14px rgba(192, 132, 252, 0.55));
+      filter: drop-shadow(0 8px 18px rgba(192, 132, 252, 0.65));
       animation: bob 3.2s ease-in-out infinite;
-      pointer-events: none;
+      cursor: pointer;
       opacity: 0.98;
+      z-index: 2;
+    }
+    .bot-quote-bubble {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #ffe4e6;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+    }
+    .bot-quote-bubble.profit {
+      background: rgba(74, 222, 128, 0.12);
+      border-color: rgba(74, 222, 128, 0.32);
+      color: #dcfce7;
     }
     @keyframes bob {
       0%, 100% { transform: translateY(0) rotate(-3deg); }
@@ -305,19 +447,26 @@
     .nav {
       position: fixed; bottom: max(12px, env(safe-area-inset-bottom));
       left: 12px; right: 12px; max-width: 696px; margin: 0 auto; z-index: 60;
-      background: rgba(20, 14, 36, 0.94);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-strong); border-radius: 26px;
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 7px 6px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(168, 85, 247, 0.16);
+      background: rgba(24, 12, 50, 0.86);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      border: 1.5px solid rgba(240, 171, 252, 0.3); border-radius: 30px;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 7px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 32px rgba(192, 132, 252, 0.28), inset 0 1px 0 rgba(255,255,255,0.2);
     }
     .nav button {
       background: none; border: none; color: var(--dim);
       font-family: inherit; font-size: 0.7rem; font-weight: 500;
-      padding: 6px 2px; border-radius: 18px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: all 0.18s;
+      padding: 7px 2px; border-radius: 22px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .nav button.active { color: #f5d0fe; background: rgba(192, 132, 252, 0.18); font-weight: 600; }
+    .nav button.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.55), rgba(255, 106, 213, 0.38));
+      border: 1px solid rgba(245, 208, 254, 0.42);
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(255, 106, 213, 0.28);
+    }
     .nav svg { width: 20px; height: 20px; stroke-width: 1.9; }
 
     .toast {
@@ -334,7 +483,13 @@
 
 <div class="header">
   <div class="brand">
-    <div class="brand-logo">🐱</div>
+    <div class="brand-logo" aria-label="My US Port">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="#fff" stroke-width="2" stroke-linejoin="round" fill="rgba(255,255,255,0.12)"/>
+        <path d="M7.5 14.5L10.5 11.5L13 13.5L16.5 9" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16.5" cy="9" r="1.6" fill="#fff"/>
+      </svg>
+    </div>
     <span>My US Port</span>
   </div>
   <div style="display:flex; gap:6px; align-items:center;">
@@ -396,38 +551,80 @@
   <!-- PAGE 1: DASHBOARD -->
   <div id="page-dash" class="page active">
     <div class="hero-card">
-      <div id="portBotWrap" class="mascot-float" aria-label="สถานะพอร์ตหุ่นยนต์">
-        <svg id="portBotSvg" width="68" height="68" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <div id="portBotWrap" class="mascot-float" aria-label="สถานะพอร์ตหุ่นยนต์" title="แตะเพื่อเปลี่ยนคำคม" onclick="cycleBotQuote()">
+        <svg id="portBotSvg" width="74" height="74" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="pbShell" x1="18" y1="18" x2="82" y2="82" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#f5e9ff"/>
-              <stop offset="55%" stop-color="#b978ff"/>
-              <stop offset="100%" stop-color="#581c87"/>
+            <linearGradient id="pbShell" x1="18" y1="16" x2="92" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="35%" stop-color="#e9d5ff"/>
+              <stop offset="72%" stop-color="#9333ea"/>
+              <stop offset="100%" stop-color="#3b0764"/>
             </linearGradient>
-            <linearGradient id="pbVisor" x1="25" y1="36" x2="75" y2="67" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#190d2e"/>
-              <stop offset="100%" stop-color="#07040f"/>
+            <linearGradient id="pbVisor" x1="25" y1="36" x2="85" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1e1038"/>
+              <stop offset="60%" stop-color="#0a0516"/>
+              <stop offset="100%" stop-color="#170b2e"/>
             </linearGradient>
-            <filter id="pbGlow" x="-35%" y="-35%" width="170%" height="170%">
-              <feGaussianBlur stdDeviation="2.6" result="blur"/>
+            <linearGradient id="pbRing" x1="10" y1="55" x2="100" y2="55" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5eead4" stop-opacity="0.1"/>
+              <stop offset="50%" stop-color="#ff6ad5" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#5eead4" stop-opacity="0.1"/>
+            </linearGradient>
+            <filter id="pbGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
               <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
-          <line x1="50" y1="24" x2="50" y2="11" stroke="#e9d5ff" stroke-width="3.8" stroke-linecap="round"/>
-          <circle id="pbTip" cx="50" cy="9" r="5.2" fill="#34d399" filter="url(#pbGlow)"/>
-          <rect x="11" y="42" width="8" height="19" rx="4" fill="#7e22ce"/>
-          <rect x="81" y="42" width="8" height="19" rx="4" fill="#7e22ce"/>
-          <rect x="18" y="24" width="64" height="53" rx="21" fill="url(#pbShell)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-          <ellipse cx="43" cy="31" rx="15" ry="4" fill="rgba(255,255,255,0.32)"/>
-          <rect x="25" y="36" width="50" height="31" rx="12" fill="url(#pbVisor)" stroke="rgba(216,180,254,0.45)" stroke-width="1.4"/>
-          <circle id="pbEyeL" cx="39" cy="49" r="5.8" fill="#34d399" filter="url(#pbGlow)"/>
-          <circle id="pbEyeR" cx="61" cy="49" r="5.8" fill="#34d399" filter="url(#pbGlow)"/>
-          <circle cx="41" cy="47" r="1.8" fill="#ffffff"/>
-          <circle cx="63" cy="47" r="1.8" fill="#ffffff"/>
-          <ellipse id="pbCheekL" cx="32" cy="56" rx="3.5" ry="2" fill="#f472b6" opacity="0.55"/>
-          <ellipse id="pbCheekR" cx="68" cy="56" rx="3.5" ry="2" fill="#f472b6" opacity="0.55"/>
-          <path id="pbMouth" d="M43 58 Q50 64 57 58" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <!-- Holographic Orbit Ring -->
+          <ellipse cx="55" cy="84" rx="34" ry="7" stroke="url(#pbRing)" stroke-width="2" fill="none"/>
+          <ellipse cx="55" cy="84" rx="22" ry="4" fill="#a855f7" opacity="0.28"/>
+          <!-- Cyber Antennas -->
+          <path d="M36 25L30 13" stroke="#e9d5ff" stroke-width="3" stroke-linecap="round"/>
+          <path d="M74 25L80 13" stroke="#e9d5ff" stroke-width="3" stroke-linecap="round"/>
+          <circle id="pbTipL" cx="30" cy="11" r="4" fill="#5eead4" filter="url(#pbGlow)"/>
+          <circle id="pbTip" cx="80" cy="11" r="4.2" fill="#34d399" filter="url(#pbGlow)"/>
+          <!-- Side Ear Thrusters -->
+          <rect x="9" y="42" width="11" height="24" rx="5" fill="#6b21a8" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+          <rect x="90" y="42" width="11" height="24" rx="5" fill="#6b21a8" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+          <line x1="14.5" y1="47" x2="14.5" y2="61" stroke="#5eead4" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          <line x1="95.5" y1="47" x2="95.5" y2="61" stroke="#5eead4" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          <!-- 3D Cyber Helmet Head -->
+          <rect x="20" y="24" width="70" height="54" rx="22" fill="url(#pbShell)" stroke="rgba(255,255,255,0.6)" stroke-width="1.6"/>
+          <!-- Specular Top Highlight -->
+          <ellipse cx="48" cy="31" rx="20" ry="4.5" fill="rgba(255,255,255,0.48)"/>
+          <!-- Curved Glass Visor -->
+          <rect x="27" y="37" width="56" height="31" rx="13" fill="url(#pbVisor)" stroke="rgba(216,180,254,0.55)" stroke-width="1.5"/>
+          <path d="M32 42 Q55 38 78 42" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- LED Eyes -->
+          <circle id="pbEyeL" cx="42" cy="51" r="6" fill="#34d399" filter="url(#pbGlow)"/>
+          <circle id="pbEyeR" cx="68" cy="51" r="6" fill="#34d399" filter="url(#pbGlow)"/>
+          <circle cx="44" cy="49" r="2" fill="#ffffff"/>
+          <circle cx="70" cy="49" r="2" fill="#ffffff"/>
+          <!-- Blush / Energy Cheeks -->
+          <ellipse id="pbCheekL" cx="34" cy="58" rx="3.8" ry="2" fill="#ff6ad5" opacity="0.5"/>
+          <ellipse id="pbCheekR" cx="76" cy="58" rx="3.8" ry="2" fill="#ff6ad5" opacity="0.5"/>
+          <!-- Digital Mouth -->
+          <path id="pbMouth" d="M47 59 Q55 65 63 59" stroke="#34d399" stroke-width="2.8" stroke-linecap="round" fill="none"/>
         </svg>
+      </div>
+
+      <div style="padding-right: 82px;">
+        <div class="stat-label">
+          <span>มูลค่าพอร์ตหลักรวม</span>
+          <button id="privacyToggleBtn" type="button" title="ซ่อน/แสดงยอดเงิน" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:1px 8px;font-size:11px;cursor:pointer;color:#fff;">👁️</button>
+        </div>
+        <div id="sumTotalThb" class="hero-val num">฿0</div>
+        <div id="sumSub" class="dim num">$0.00 • FX: -</div>
+      </div>
+
+      <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div id="sumUnreal" class="pnl-pill neg num">$0.00</div>
+        <div id="sumRealized" class="dim num">Realized: $0.00</div>
+      </div>
+
+      <div id="botQuoteBox" class="bot-quote-bubble" onclick="cycleBotQuote()" title="แตะเพื่อเปลี่ยนคำคม">
+        <span style="font-size:1rem;">💬</span>
+        <span id="botQuoteText" style="flex:1;"></span>
       </div>
 
       <div style="padding-right: 76px;">
@@ -684,67 +881,67 @@
       <div class="grid-2">
         <div><label>เป้าหมายพอร์ต (THB)</label><input id="setGoal" type="number" /></div>
         <div><label>งบ DCA ต่อรอบ (THB)</label><input id="setDca" type="number" /></div>
-      </div>
-      <div class="grid-3">
-        <div><label>เสี่ยง/ไม้ (%)</label><input id="setRisk" type="number" step="0.1" /></div>
-        <div><label>R:R ขั้นต่ำ</label><input id="setRR" type="number" step="0.1" /></div>
-        <div><label>ไม้เปิดสูงสุด</label><input id="setMaxOpen" type="number" /></div>
-      </div>
-      <div class="grid-2">
-        <div><label>งบ Swing ต่อครั้ง (บาท)</label><input id="setBudget" type="number" min="50" /></div>
-        <div><label>ซื้อเศษหุ้น</label><select id="setFrac"><option value="true">ได้</option><option value="false">ไม่ได้</option></select></div>
-      </div>
-      <label>Watchlist เพิ่มเติม (คั่นด้วยลูกน้ำ)</label>
-      <input id="setWatch" placeholder="NVDA, PLTR, AMD" />
-      <div class="grid-3">
-        <div><label>ค่าธรรมเนียม (%/ขา)</label><input id="setFee" type="number" step="0.01" /></div>
-        <div><label>สายซิ่ง</label><select id="setAgg"><option value="true">เปิด</option><option value="false">ปิด</option></select></div>
-        <div><label>สมดุล</label><select id="setBal"><option value="true">เปิด</option><option value="false">ปิด</option></select></div>
-      </div>
-      <label>API Key / Telegram (เว้นว่าง = ใช้ค่าเดิม)</label>
-      <input id="setFinnhub" type="password" autocomplete="new-password" placeholder="Finnhub" style="margin-bottom:8px;" />
-      <input id="setGemini" type="password" autocomplete="new-password" placeholder="Gemini" style="margin-bottom:8px;" />
-      <input id="setTgToken" type="password" autocomplete="new-password" placeholder="Telegram Token" style="margin-bottom:8px;" />
-      <input id="setTgChat" type="password" autocomplete="new-password" placeholder="Telegram Chat ID" style="margin-bottom:8px;" />
-      <input id="setTgSecret" type="password" autocomplete="new-password" placeholder="Telegram Webhook Secret" />
-      <button class="btn btn-ai" style="width:100%; margin-top:14px;" onclick="submitSettings()">บันทึกการตั้งค่า</button>
-    </div>
-  </div>
-</div>
+  const LOSS_QUOTES = [
+    'ไม่ขาย = ไม่ขาดทุน (แค่ยังไม่ได้กำไร)',
+    'หุ้นลงคือจังหวะลดราคาของคนใจเย็นครับ',
+    'ตลาดกำลังทดสอบว่าใครถือยาวได้จริง',
+    'แดงวันนี้เพื่อเขียวที่ยิ่งใหญ่กว่าเดิม',
+    'พักดูจอก่อน ไปหาของอร่อยกินแล้วค่อยกลับมาลุย',
+    'ดอยวันนี้คือฐานราคาในอนาคตนะ'
+  ];
+  const PROFIT_QUOTES = [
+    'พอร์ตเขียวแล้ว ยิ้มหน่อยเทรดเดอร์',
+    'วินัยดี กำไรก็มาเองครับ',
+    'อย่าลืมเก็บกำไรบางส่วนหรือขยับ SL กันทุนนะ'
+  ];
+  let gBotMood = 'neutral';
+  let gQuoteIdx = 0;
 
-<!-- FLOATING BOTTOM NAV -->
-<div class="nav">
-  <button class="active" onclick="showPage('dash', this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-    <span>พอร์ตหลัก</span>
-  </button>
-  <button onclick="showPage('radar', this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16.2 7.8l-2 6.3-6.4 2.1 2-6.3z"/></svg>
-    <span>เรดาร์/AI</span>
-  </button>
-  <button onclick="showPage('swing', this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-    <span>Swing</span>
-  </button>
-  <button onclick="showPage('news', this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
-    <span>ข่าว</span>
-  </button>
-</div>
+  function renderBotQuote(mode) {
+    const box = document.getElementById('botQuoteBox');
+    const txt = document.getElementById('botQuoteText');
+    if (!box || !txt) return;
+    if (mode === 'loss') {
+      box.className = 'bot-quote-bubble';
+      box.style.display = 'flex';
+      txt.textContent = LOSS_QUOTES[gQuoteIdx % LOSS_QUOTES.length];
+    } else if (mode === 'profit') {
+      box.className = 'bot-quote-bubble profit';
+      box.style.display = 'flex';
+      txt.textContent = PROFIT_QUOTES[gQuoteIdx % PROFIT_QUOTES.length];
+    } else {
+      box.style.display = 'none';
+    }
+  }
 
-<script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwevpBy20KF9zxG8zJAu0wD_h89jOTxK-O0YJdw0oHB6uMeKZIdyOUcTuipkrXGfYAUBw/exec';
-  const WRITE_FNS = ['recordTransaction', 'recordSwingCapital', 'openSwingTrade', 'closeSwingTrade'];
-  const busy = {};
-  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) {} return v || ''; }
-  let gPin = store('usport_pin'), gUrl = API_URL || store('usport_url');
+  function cycleBotQuote() {
+    gQuoteIdx++;
+    renderBotQuote(gBotMood);
+  }
 
-  function clean(v, k) {
-    if (k === 'text') return v;
-    if (typeof v === 'string') return v.replace(/[<>"'`&\\]/g, c => ({'<':'‹','>':'›','"':'”',"'":'’','`':'’','&':'＆','\\':''}[c]));
-    if (Array.isArray(v)) return v.map(x => clean(x));
-    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([a, b]) => [clean(a), clean(b, a)]));
-    return v;
+  function setPortBotMood(mode) {
+    gBotMood = mode;
+    const tip = document.getElementById('pbTip');
+    const tipL = document.getElementById('pbTipL');
+    const eyeL = document.getElementById('pbEyeL');
+    const eyeR = document.getElementById('pbEyeR');
+    const mouth = document.getElementById('pbMouth');
+    const cheekL = document.getElementById('pbCheekL');
+    const cheekR = document.getElementById('pbCheekR');
+    if (!eyeL || !eyeR || !mouth) return;
+
+    const palette = {
+      profit:  { color: '#34d399', mouth: 'M47 59 Q55 65 63 59', cheek: 0.45 },
+      loss:    { color: '#fb7185', mouth: 'M47 63 Q55 57 63 63', cheek: 0.85 },
+      neutral: { color: '#5eead4', mouth: 'M48 61 L62 61',       cheek: 0.55 }
+    };
+    const p = palette[mode] || palette.neutral;
+    [tip, tipL, eyeL, eyeR].forEach(el => el && el.setAttribute('fill', p.color));
+    mouth.setAttribute('d', p.mouth);
+    mouth.setAttribute('stroke', p.color);
+    if (cheekL) cheekL.setAttribute('opacity', p.cheek);
+    if (cheekR) cheekR.setAttribute('opacity', p.cheek);
+    renderBotQuote(mode);
   }
 
   function transport(fn, args) {
