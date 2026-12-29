@@ -1147,12 +1147,12 @@
         const vals = hist.map(h => Number(h.Total_THB || 0));
         const dates = hist.map(h => String(h.Date || '').slice(5, 10));
         const firstV = vals[0], lastV = vals[vals.length - 1];
-        const diffV = lastV - firstV;
-        const diffPct = firstV > 0 ? ((diffV / firstV) * 100).toFixed(2) : '0.00';
+        const portDiffV = Number(s.unrealizedThb || 0);
+        const portDiffPct = Number(s.unrealizedPct || 0).toFixed(2);
         if (hBadge) {
           hBadge.style.display = 'inline-flex';
-          hBadge.className = 'pill num ' + (diffV >= 0 ? 'good' : 'bad');
-          hBadge.textContent = `${diffV >= 0 ? '+' : ''}${fmtThb(diffV)} (${diffV >= 0 ? '+' : ''}${diffPct}%)`;
+          hBadge.className = 'pill num ' + (portDiffV >= 0 ? 'good' : 'bad');
+          hBadge.textContent = `${portDiffV >= 0 ? '+' : ''}${fmtThb(portDiffV)} (${portDiffV >= 0 ? '+' : ''}${portDiffPct}%)`;
         }
 
         const minV = Math.min(...vals), maxV = Math.max(...vals);
