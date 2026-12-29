@@ -449,9 +449,129 @@
       box-shadow: 0 12px 32px rgba(0,0,0,0.65); white-space: nowrap;
     }
     body.private .num, body.private #swJournalList, body.private #txList, body.private #histChart, body.private #allocLegend, body.private #monthlyMatrix { filter: blur(7px); user-select: none; }
+
+    /* Futuristic Cyber-Lavender Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 35%, rgba(168, 85, 247, 0.38), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 80% 80%, rgba(255, 106, 213, 0.24), transparent 60%),
+        #090416;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-core {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+    .splash-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: #ff6ad5;
+      border-right-color: #5eead4;
+      animation: splashSpin 1.4s linear infinite;
+      box-shadow: 0 0 28px rgba(192, 132, 252, 0.45);
+    }
+    .splash-ring.outer {
+      inset: -12px;
+      border-top-color: transparent;
+      border-bottom-color: #a855f7;
+      border-left-color: #f472b6;
+      animation: splashSpinRev 2.4s linear infinite;
+      opacity: 0.7;
+    }
+    .splash-logo-box {
+      width: 74px;
+      height: 74px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #a855f7 0%, #ec4899 65%, #f43f5e 100%);
+      border: 1.5px solid rgba(255,255,255,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 38px rgba(255, 106, 213, 0.6), inset 0 2px 0 rgba(255,255,255,0.45);
+      animation: splashPulse 1.8s ease-in-out infinite;
+    }
+    .splash-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff 0%, #e9d5ff 45%, #ff6ad5 80%, #5eead4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0 0 6px;
+    }
+    .splash-sub {
+      font-size: 0.78rem;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .splash-bar {
+      width: 190px;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .splash-bar > div {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #5eead4, #c084fc, #ff6ad5);
+      box-shadow: 0 0 12px rgba(255,106,213,0.7);
+      animation: splashLoad 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashSpin { to { transform: rotate(360deg); } }
+    @keyframes splashSpinRev { to { transform: rotate(-360deg); } }
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes splashLoad {
+      0% { width: 0%; }
+      45% { width: 62%; }
+      100% { width: 100%; }
+    }
   </style>
 </head>
 <body>
+
+<div id="splashScreen" onclick="dismissSplash()" aria-label="กำลังเข้าสู่ระบบ My US Port">
+  <div class="splash-core">
+    <div class="splash-ring outer"></div>
+    <div class="splash-ring"></div>
+    <div class="splash-logo-box">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" fill="rgba(255,255,255,0.14)"/>
+        <path d="M7.5 14.5L10.5 11.5L13 13.5L16.5 9" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16.5" cy="9" r="1.7" fill="#fff"/>
+      </svg>
+    </div>
+  </div>
+  <div class="splash-title">My US Port</div>
+  <div id="splashStatus" class="splash-sub">AI Portfolio & Swing Terminal</div>
+  <div class="splash-bar"><div></div></div>
+</div>
 
 <div class="header">
   <div class="brand">
@@ -2074,13 +2194,13 @@
         note.style.color = isRed ? '#fda4af' : '#c4b5fd';
       }
     }
-
-    document.querySelectorAll('.red-bot-dca-btn').forEach(b => {
-      b.style.display = isRed ? 'inline-flex' : 'none';
-    });
+  function dismissSplash() {
+    const sp = document.getElementById('splashScreen');
+    if (sp && !sp.classList.contains('hide')) sp.classList.add('hide');
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(dismissSplash, 1650);
     const pBtn = document.getElementById('privacyToggleBtn');
     if (pBtn) {
       pBtn.addEventListener('click', () => {
