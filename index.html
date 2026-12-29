@@ -2009,6 +2009,23 @@
 
   function submitCapital() {
     const t = document.getElementById('capType').value;
+    const amt = Number(document.getElementById('capAmt').value);
+    if (!amt || amt <= 0) {
+      toast('กรุณากรอกจำนวนเงินบาทที่มากกว่า 0');
+      return;
+    }
+    server().withSuccessHandler(res => {
+      if (res && res.ok) {
+        document.getElementById('capAmt').value = '';
+        toggleCard('capFormCard');
+        toast('บันทึกทุน Swing สำเร็จ');
+        loadDashboard(true);
+      } else {
+        toast((res && res.error) || 'บันทึกไม่สำเร็จ');
+      }
+    }).recordSwingCapital(t, amt, 'บันทึกจากหน้าเว็บ');
+  }
+
   let gClosingSwing = null;
 
   function promptCloseSwing(id, sym, curPx) {
