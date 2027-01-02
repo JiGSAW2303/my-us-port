@@ -215,6 +215,153 @@
     }
     .icon-btn:active { transform: scale(0.92); }
 
+    /* Compact Header Status Pill + Actions */
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .pill.pre { color: var(--cyan); border-color: rgba(94, 234, 212, 0.38); background: rgba(94, 234, 212, 0.12); }
+    .pill.holiday { color: #fde68a; border-color: rgba(251, 191, 36, 0.38); background: rgba(251, 146, 60, 0.14); }
+    #mktBadge { padding: 5px 10px; gap: 6px; font-weight: 600; font-size: 0.7rem; }
+    #mktBadge .mkt-dot {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+      background: currentColor; box-shadow: 0 0 8px currentColor;
+      animation: mktDotPulse 2s ease-in-out infinite;
+    }
+
+    /* Layered Glass Market Countdown Strip */
+    .mkt-strip {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px 13px;
+      margin-bottom: 12px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(46, 24, 92, 0.72) 0%, rgba(18, 9, 40, 0.88) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(233, 213, 255, 0.22);
+      box-shadow: 0 10px 26px rgba(6, 1, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s;
+      --mkt-accent: #fbbf24;
+      --mkt-accent-soft: rgba(251, 191, 36, 0.16);
+      --mkt-grad: linear-gradient(90deg, #a855f7, #f59e0b);
+    }
+    .mkt-strip:active { transform: scale(0.985); }
+    .mkt-strip::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 12% 50%, var(--mkt-accent-soft), transparent 46%);
+      pointer-events: none;
+    }
+    .mkt-strip.is-open {
+      border-color: rgba(74, 222, 128, 0.34);
+      --mkt-accent: #4ade80;
+      --mkt-accent-soft: rgba(74, 222, 128, 0.18);
+      --mkt-grad: linear-gradient(90deg, #10b981, #5eead4);
+    }
+    .mkt-strip.is-pre {
+      border-color: rgba(94, 234, 212, 0.34);
+      --mkt-accent: #5eead4;
+      --mkt-accent-soft: rgba(94, 234, 212, 0.16);
+      --mkt-grad: linear-gradient(90deg, #38bdf8, #5eead4);
+    }
+    .mkt-strip.is-holiday {
+      border-color: rgba(251, 191, 36, 0.34);
+      --mkt-accent: #fde047;
+      --mkt-accent-soft: rgba(251, 146, 60, 0.18);
+      --mkt-grad: linear-gradient(90deg, #fb7185, #fde047);
+    }
+    .mkt-strip.is-closed {
+      border-color: rgba(216, 180, 254, 0.28);
+      --mkt-accent: #e9d5ff;
+      --mkt-accent-soft: rgba(168, 85, 247, 0.2);
+      --mkt-grad: linear-gradient(90deg, #8b5cf6, #f472b6);
+    }
+
+    .mkt-left { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .mkt-orb {
+      width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--mkt-accent);
+      background: rgba(12, 6, 28, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 14px var(--mkt-accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .mkt-meta { min-width: 0; flex: 1; }
+    .mkt-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .mkt-title {
+      font-size: 0.84rem; font-weight: 600; color: var(--text);
+      line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mkt-tag {
+      font-size: 0.58rem; font-weight: 600; letter-spacing: 0.04em;
+      padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
+      color: var(--mkt-accent); background: rgba(12, 6, 28, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .mkt-sub {
+      font-size: 0.68rem; color: var(--muted); opacity: 0.86;
+      margin-top: 2px; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mkt-timer { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+    .mkt-timer-lbl { font-size: 0.6rem; font-weight: 500; color: var(--dim); letter-spacing: 0.03em; line-height: 1; }
+    .mkt-digits { display: flex; align-items: center; gap: 4px; }
+    .mkt-unit {
+      display: inline-flex; align-items: baseline; gap: 2.5px;
+      padding: 4px 8px; border-radius: 11px;
+      background: rgba(10, 5, 24, 0.8);
+      border: 1px solid rgba(233, 213, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+    .mkt-unit .v {
+      font-family: 'Kanit', 'Prompt', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.02rem; font-weight: 700; line-height: 1.05;
+      color: #fff;
+      text-shadow: 0 0 10px var(--mkt-accent-soft);
+    }
+    .mkt-unit .u { font-size: 0.6rem; font-weight: 500; color: var(--dim); line-height: 1; }
+    .mkt-colon {
+      font-family: 'Kanit', sans-serif; font-weight: 700; font-size: 0.9rem;
+      color: var(--mkt-accent); line-height: 1; margin: 0 -1px;
+      animation: mktColonBlink 1.6s ease-in-out infinite;
+    }
+
+    .mkt-progress {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .mkt-progress > div {
+      height: 100%; width: 0%;
+      background: var(--mkt-grad);
+      box-shadow: 0 0 10px var(--mkt-accent-soft);
+      border-radius: 0 99px 99px 0;
+      transition: width 0.6s ease;
+    }
+
+    @keyframes mktDotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.88); }
+    }
+    @keyframes mktColonBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    @media (max-width: 375px) {
+      .mkt-strip { padding: 10px 11px 12px; gap: 8px; }
+      .mkt-orb { width: 30px; height: 30px; border-radius: 10px; }
+      .mkt-title { font-size: 0.79rem; }
+      .mkt-sub { font-size: 0.64rem; }
+      .mkt-unit { padding: 3px 6px; border-radius: 9px; }
+      .mkt-unit .v { font-size: 0.94rem; }
+    }
+
     .mascot-float {
       position: absolute;
       top: 10px;
@@ -644,8 +791,8 @@
     </div>
     <span>My US Port</span>
   </div>
-  <div style="display:flex; gap:6px; align-items:center;">
-    <span id="mktBadge" class="pill">กำลังโหลด...</span>
+  <div class="header-actions">
+    <span id="mktBadge" class="pill"><span class="mkt-dot"></span><span id="mktBadgeTxt">โหลด...</span></span>
     <button class="icon-btn" onclick="showPage('settings', null)" aria-label="ตั้งค่า" title="ตั้งค่าระบบ">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -718,6 +865,30 @@
 </div>
 
 <div class="container">
+  <div id="mktStrip" class="mkt-strip is-closed" onclick="showMarketInfoToast()" role="button" tabindex="0" aria-label="สถานะเวลาตลาดหุ้นสหรัฐฯ">
+    <div class="mkt-left">
+      <div class="mkt-orb" id="mktOrbIcon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <div class="mkt-meta">
+        <div class="mkt-title-row">
+          <span id="mktTitle" class="mkt-title">กำลังเช็กเวลาตลาด</span>
+          <span class="mkt-tag">NYSE</span>
+        </div>
+        <div id="mktSub" class="mkt-sub">กำลังคำนวณเวลาเปิด-ปิด...</div>
+      </div>
+    </div>
+    <div class="mkt-timer">
+      <span id="mktTimerLbl" class="mkt-timer-lbl">นับถอยหลัง</span>
+      <div class="mkt-digits">
+        <span class="mkt-unit"><span id="mktHours" class="v">--</span><span class="u">ชม.</span></span>
+        <span class="mkt-colon">:</span>
+        <span class="mkt-unit"><span id="mktMins" class="v">--</span><span class="u">น.</span></span>
+      </div>
+    </div>
+    <div class="mkt-progress"><div id="mktProgressBar"></div></div>
+  </div>
+
   <!-- PAGE 1: DASHBOARD -->
   <div id="page-dash" class="page active">
     <div class="hero-card">
@@ -2162,94 +2333,377 @@
         box.innerHTML = renderAiMarkdown((res1 && res1.text) || 'วิเคราะห์ส่วนที่ 1 ไม่สำเร็จ');
         return;
       }
-      box.innerHTML = renderAiMarkdown(res1.text) + `<div class="muted" style="margin-top:10px;text-align:center;">⏳ กำลังโหลดส่วนที่ 2/2 (ข้อ 7–12)...</div>`;
+      box.innerHTML = renderAiMarkdown(res1.text || '') +
+        `<div class="muted" style="text-align:center; padding:10px; margin-top:8px; border-top:1px dashed var(--border);">⏳ กำลังวิเคราะห์ส่วนที่ 2/2 (ข้อ 7–12)...</div>`;
 
       server().withSuccessHandler(res2 => {
+        if (done) return;
         done = true; clearTimeout(timer);
         if (!res2 || !res2.ok) {
-          box.innerHTML = renderAiMarkdown(res1.text) + `<div class="neg" style="margin-top:8px;">โหลดส่วนที่ 2 ไม่สำเร็จ: ${escHtml((res2 && res2.text) || '')}</div>`;
+          box.innerHTML = renderAiMarkdown(res1.text || '') +
+            `<div class="neg" style="margin-top:10px; padding:8px; border-radius:10px; background:var(--red-bg);">⚠️ โหลดส่วนที่ 2 (ข้อ 7–12) ไม่สำเร็จ: ${escHtml((res2 && res2.text) || 'ลองใหม่อีกครั้ง')}</div>`;
           return;
         }
-        box.innerHTML = renderAiMarkdown(res1.text + '\n\n' + res2.text);
+        box.innerHTML = renderAiMarkdown(`${res1.text || ''}\n\n${res2.text || ''}`);
+      }).withFailureHandler(err => {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        box.innerHTML = renderAiMarkdown(res1.text || '') +
+          `<div class="neg" style="margin-top:10px;">⚠️ เชื่อมต่อส่วนที่ 2 ไม่สำเร็จ: ${escHtml((err && err.message) || String(err))}</div>`;
       }).aiFundamentalDeepDive(sym, 2);
+    }).withFailureHandler(err => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      box.innerHTML = `<div class="neg" style="padding:10px;">⚠️ เรียก AI ไม่สำเร็จ: ${escHtml((err && err.message) || String(err))}</div>`;
     }).aiFundamentalDeepDive(sym, 1);
   }
+
   function runAiCompare() {
-    const syms = document.getElementById('aiCmpSyms').value;
+    const syms = document.getElementById('aiCmpSyms').value.trim();
     const box = document.getElementById('aiStockResult');
-    box.style.display = 'block'; box.innerHTML = '<div class="muted">กำลังเปรียบเทียบ...</div>';
-    server().withSuccessHandler(res => { box.innerHTML = renderAiMarkdown(res.text || 'ผิดพลาด'); }).aiCompareStocks(syms);
+    if (!syms) { toast('กรุณากรอกหุ้นอย่างน้อย 2 ตัว เช่น NVDA, AMZN'); return; }
+    box.style.display = 'block';
+    box.innerHTML = '<div class="muted">กำลังเปรียบเทียบหุ้น...</div>';
+    server().withSuccessHandler(res => {
+      box.innerHTML = renderAiMarkdown((res && res.text) || 'เปรียบเทียบไม่สำเร็จ');
+    }).aiCompareStocks(syms);
   }
-  function refreshNews() {
-    toast('กำลังดึงข่าวใหม่...');
-    server().withSuccessHandler(res => { toast(res.ok === false ? res.error : `ดึงข่าวใหม่ ${res.count || 0} ข่าว`); loadDashboard(true); }).fetchAndSaveNews();
+
+  function runAiCheckSwing() {
+    const box = document.getElementById('swAiCheckResult');
+    const plan = {
+      symbol: document.getElementById('swSym').value.trim().toUpperCase(),
+      strategy: document.getElementById('swStrat').value,
+      entryPrice: Number(document.getElementById('swEntry').value),
+      slPrice: Number(document.getElementById('swSl').value),
+      tp1Price: Number(document.getElementById('swTp1').value)
+    };
+    box.style.display = 'block';
+    box.innerHTML = '<div class="muted">AI กำลังตรวจแผนเทรด...</div>';
+    server().withSuccessHandler(res => {
+      box.innerHTML = renderAiMarkdown((res && res.text) || 'ตรวจแผนไม่สำเร็จ');
+    }).aiCheckSwingPlan(plan);
   }
-  function submitSettings() {
-    const cfg = {
-      goalThb: Number(document.getElementById('setGoal').value),
-      dcaBudgetThb: Number(document.getElementById('setDca').value),
-      swingRiskPct: Number(document.getElementById('setRisk').value),
-      minRR: Number(document.getElementById('setRR').value),
-      maxOpenPositions: Number(document.getElementById('setMaxOpen').value),
-      watchlist: document.getElementById('setWatch').value,
-      swingBudgetThb: Number(document.getElementById('setBudget').value),
-      allowFractional: document.getElementById('setFrac').value === 'true',
-      swingFeePct: Number(document.getElementById('setFee').value),
-      enableAggressive: document.getElementById('setAgg').value === 'true',
-      enableBalanced: document.getElementById('setBal').value === 'true',
-      finnhub: document.getElementById('setFinnhub').value, gemini: document.getElementById('setGemini').value,
-      tgToken: document.getElementById('setTgToken').value, tgChat: document.getElementById('setTgChat').value,
-      tgSecret: document.getElementById('setTgSecret').value
+
+  function submitOpenSwing() {
+    const payload = {
+      symbol: document.getElementById('swSym').value.trim().toUpperCase(),
+      strategy: document.getElementById('swStrat').value,
+      thesisTag: document.getElementById('swTag').value,
+      entryPrice: Number(document.getElementById('swEntry').value),
+      shares: Number(document.getElementById('swShares').value),
+      slPrice: Number(document.getElementById('swSl').value),
+      tp1Price: Number(document.getElementById('swTp1').value),
+      tp2Price: Number(document.getElementById('swTp2').value || 0),
+      entryReason: document.getElementById('swReason').value.trim()
     };
     server().withSuccessHandler(res => {
-      if (res && res.ok) { ['setFinnhub','setGemini','setTgToken','setTgChat','setTgSecret'].forEach(i => document.getElementById(i).value = ''); toast('บันทึกการตั้งค่าแล้ว'); loadDashboard(true); }
-      else toast(res.error || 'บันทึกไม่สำเร็จ');
+      if (res && res.ok) {
+        toast(`เปิดไม้ Swing ${payload.symbol} สำเร็จ`);
+        ['swSym', 'swEntry', 'swShares', 'swSl', 'swTp1', 'swTp2', 'swReason'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        const aiBox = document.getElementById('swAiCheckResult');
+        if (aiBox) { aiBox.style.display = 'none'; aiBox.innerHTML = ''; }
+        const form = document.getElementById('openSwingForm');
+        if (form) form.style.display = 'none';
+        loadDashboard(true);
+      } else {
+        toast((res && res.error) || 'เปิดไม้ไม่สำเร็จ');
+      }
+    }).openSwingTrade(payload);
+  }
+
+  function refreshNews() {
+    toast('กำลังดึงข่าวใหม่...');
+    server().withSuccessHandler(res => {
+      if (res && res.ok) {
+        toast(res.count > 0 ? `อัปเดตข่าวใหม่ ${res.count} ข่าว` : 'ยังไม่มีข่าวใหม่เพิ่มเติม');
+        loadDashboard(true, true);
+      } else {
+        toast((res && res.error) || 'ดึงข่าวไม่สำเร็จ');
+      }
+    }).fetchAndSaveNews();
+  }
+
+  function submitSettings() {
+    const cfg = {
+      goalThb: Number(document.getElementById('setGoal').value || 100000),
+      dcaBudgetThb: Number(document.getElementById('setDca').value || 1200),
+      swingRiskPct: Number(document.getElementById('setRisk').value || 1),
+      minRR: Number(document.getElementById('setRR').value || 1.5),
+      maxOpenPositions: Number(document.getElementById('setMaxOpen').value || 3),
+      swingBudgetThb: Number(document.getElementById('setBudget').value || 200),
+      allowFractional: document.getElementById('setFrac').value === 'true',
+      swingFeePct: Number(document.getElementById('setFee').value || 0.15),
+      enableAggressive: document.getElementById('setAgg').value === 'true',
+      enableBalanced: document.getElementById('setBal').value === 'true',
+      watchlist: document.getElementById('setWatch').value.trim(),
+      finnhub: document.getElementById('setFinnhub').value.trim(),
+      gemini: document.getElementById('setGemini').value.trim(),
+      tgToken: document.getElementById('setTgToken').value.trim(),
+      tgChat: document.getElementById('setTgChat').value.trim(),
+      tgSecret: document.getElementById('setTgSecret').value.trim()
+    };
+    server().withSuccessHandler(res => {
+      if (res && res.ok) {
+        toast('บันทึกการตั้งค่าเรียบร้อยแล้ว');
+        ['setFinnhub', 'setGemini', 'setTgToken', 'setTgChat', 'setTgSecret'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        loadDashboard(true);
+      } else {
+        toast((res && res.error) || 'บันทึกไม่สำเร็จ');
+      }
     }).saveSettings(cfg);
   }
 
   function autoSyncPortBot() {
-    if (gDash && gDash.summary) {
-      const u = Number(gDash.summary.unrealizedUsd || 0);
-      setPortBotMood(u < 0 ? 'loss' : (u > 0 ? 'profit' : 'neutral'));
-      return;
+    if (!gDash || !gDash.summary) return;
+    const u = Number(gDash.summary.unrealizedUsd || 0);
+    if (u < -0.01) setPortBotMood('loss');
+    else if (u > 0.01) setPortBotMood('profit');
+    else setPortBotMood('neutral');
+  }
+
+  const EARLY_CLOSE_DATES = ['2026-11-27', '2026-12-24', '2027-11-26', '2028-07-03', '2028-11-24'];
+
+  function getNyParts_(date) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(date);
+    const map = {};
+    parts.forEach(p => { if (p.type !== 'literal') map[p.type] = Number(p.value); });
+    return {
+      year: map.year,
+      month: map.month,
+      day: map.day,
+      hour: map.hour === 24 ? 0 : map.hour,
+      minute: map.minute
+    };
+  }
+
+  function nyWallToUtcMs_(year, month, day, hour, minute) {
+    const targetAsUtc = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
+    let guess = targetAsUtc + 5 * 3600000;
+    for (let i = 0; i < 2; i++) {
+      const p = getNyParts_(new Date(guess));
+      const pAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, 0, 0);
+      guess += (targetAsUtc - pAsUtc);
     }
-    setPortBotMood('neutral');
+    return guess;
+  }
+
+  function isNyseHolidayClient_(year, month, day) {
+    const nthWeekday = (y, m, targetDow, n) => {
+      const d = new Date(Date.UTC(y, m - 1, 1));
+      const first = d.getUTCDay() === 0 ? 7 : d.getUTCDay();
+      return 1 + ((targetDow - first + 7) % 7) + (n - 1) * 7;
+    };
+    const lastWeekday = (y, m, targetDow) => {
+      const last = new Date(Date.UTC(y, m, 0));
+      const ld = last.getUTCDate();
+      const ldow = last.getUTCDay() === 0 ? 7 : last.getUTCDay();
+      return ld - ((ldow - targetDow + 7) % 7);
+    };
+    const observed = (y, m, d) => {
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const w = dt.getUTCDay();
+      if (w === 6) {
+        const prev = new Date(Date.UTC(y, m - 1, d - 1));
+        return { y: prev.getUTCFullYear(), m: prev.getUTCMonth() + 1, d: prev.getUTCDate() };
+      }
+      if (w === 0) {
+        const next = new Date(Date.UTC(y, m - 1, d + 1));
+        return { y: next.getUTCFullYear(), m: next.getUTCMonth() + 1, d: next.getUTCDate() };
+      }
+      return { y, m, d };
+    };
+    if (['2026-4-3', '2027-3-26', '2028-4-14', '2029-3-30'].includes(`${year}-${month}-${day}`)) return true;
+    const checkFixed = [[year, 1, 1], [year + 1, 1, 1], [year, 6, 19], [year, 7, 4], [year, 12, 25]];
+    for (let i = 0; i < checkFixed.length; i++) {
+      const o = observed(checkFixed[i][0], checkFixed[i][1], checkFixed[i][2]);
+      if (o.y === year && o.m === month && o.d === day) return true;
+    }
+    if (month === 1 && day === nthWeekday(year, 1, 1, 3)) return true;
+    if (month === 2 && day === nthWeekday(year, 2, 1, 3)) return true;
+    if (month === 5 && day === lastWeekday(year, 5, 1)) return true;
+    if (month === 9 && day === nthWeekday(year, 9, 1, 1)) return true;
+    if (month === 11 && day === nthWeekday(year, 11, 4, 4)) return true;
+    return false;
+  }
+
+  let gMktToastText = 'กำลังตรวจสอบเวลาตลาดหุ้นสหรัฐฯ';
+
+  function showMarketInfoToast() {
+    updateMarketCountdown();
+    toast(gMktToastText);
+  }
+
+  function formatBkkClock_(ms) {
+    const dt = new Date(ms);
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Bangkok',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(dt);
+    const map = {};
+    parts.forEach(p => { if (p.type !== 'literal') map[p.type] = p.value; });
+    const hh = map.hour === '24' ? '00' : map.hour;
+    const dateKey = `${map.year}-${map.month}-${map.day}`;
+    const thaiDay = new Intl.DateTimeFormat('th-TH', {
+      timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short'
+    }).format(dt);
+    return { dateKey, timeStr: `${hh}:${map.minute}`, thaiDay };
   }
 
   function updateMarketCountdown() {
     const badge = document.getElementById('mktBadge');
+    const badgeTxt = document.getElementById('mktBadgeTxt');
+    const strip = document.getElementById('mktStrip');
+    const orbEl = document.getElementById('mktOrbIcon');
+    const titleEl = document.getElementById('mktTitle');
+    const subEl = document.getElementById('mktSub');
+    const lblEl = document.getElementById('mktTimerLbl');
+    const hrsEl = document.getElementById('mktHours');
+    const minsEl = document.getElementById('mktMins');
+    const progEl = document.getElementById('mktProgressBar');
     if (!badge) return;
+
+    const ICONS = {
+      open: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+      holiday: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9.5" y1="14.5" x2="14.5" y2="19.5"/><line x1="14.5" y1="14.5" x2="9.5" y2="19.5"/></svg>',
+      pre: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="M8 18a4 4 0 0 1 8 0"/></svg>',
+      closed: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+    };
+
     try {
       const now = new Date();
-      const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
-      const day = ny.getDay();
-      const mins = ny.getHours() * 60 + ny.getMinutes();
+      const ny = getNyParts_(now);
+      const nyDay = new Date(Date.UTC(ny.year, ny.month - 1, ny.day)).getUTCDay();
+      const mins = ny.hour * 60 + ny.minute;
       const openMins = 9 * 60 + 30;
-      const closeMins = 16 * 60;
-      const isWeekday = day >= 1 && day <= 5;
-      const isOpen = isWeekday && mins >= openMins && mins < closeMins;
+      const pad2 = n => String(n).padStart(2, '0');
+      const etTodayStr = `${ny.year}-${pad2(ny.month)}-${pad2(ny.day)}`;
+      const isEarlyClose = EARLY_CLOSE_DATES.includes(etTodayStr);
+      const closeMins = isEarlyClose ? 13 * 60 : 16 * 60;
+      const isWeekday = nyDay >= 1 && nyDay <= 5;
+      const isWeekend = !isWeekday;
       const ms = gDash && gDash.market_status;
-      if (ms && ms.session === 'CLOSED' && ms.et_date === now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) && ms.label.includes('วันหยุด')) {
-        badge.textContent = 'ปิดวันหยุด'; badge.className = 'pill warn'; return;
-      }
+      const apiHolidayToday = Boolean(
+        ms && ms.session === 'CLOSED' &&
+        ms.et_date === etTodayStr &&
+        String(ms.label || '').includes('วันหยุด')
+      );
+      const isHolidayToday = isNyseHolidayClient_(ny.year, ny.month, ny.day) || apiHolidayToday;
+      const isOpen = isWeekday && !isHolidayToday && mins >= openMins && mins < closeMins;
+      const isPre = isWeekday && !isHolidayToday && mins >= 240 && mins < openMins;
+      const isAfter = isWeekday && !isHolidayToday && mins >= closeMins && mins <= 1200;
+      const bkkNow = formatBkkClock_(now.getTime());
+      const etNowStr = `${pad2(ny.hour)}:${pad2(ny.minute)} ET`;
+
+      let h = 0, m = 0, stateCls = 'is-closed', badgeCls = 'pill warn';
+      let shortLabel = 'ปิดอยู่', fullTitle = 'ตลาดปิดทำการ', subLine = '';
+      let timerLbl = 'เปิดใน', iconKey = 'closed', pct = 0;
 
       if (isOpen) {
         const left = closeMins - mins;
-        badge.textContent = `● เปิด • ปิดใน ${Math.floor(left/60)}ช. ${left%60}น.`;
-        badge.className = 'pill open';
+        const totalSession = closeMins - openMins;
+        h = Math.floor(left / 60);
+        m = left % 60;
+        const closeUtcMs = nyWallToUtcMs_(ny.year, ny.month, ny.day, Math.floor(closeMins / 60), closeMins % 60);
+        const closeBkk = formatBkkClock_(closeUtcMs);
+        stateCls = 'is-open';
+        badgeCls = 'pill open';
+        shortLabel = 'เปิดอยู่';
+        fullTitle = isEarlyClose ? 'ตลาดเปิด (ปิดเร็ว)' : 'ตลาดสหรัฐฯ เปิดอยู่';
+        subLine = `ปิด ${closeBkk.timeStr} น. • ${etNowStr}`;
+        timerLbl = 'ปิดใน';
+        iconKey = 'open';
+        pct = Math.max(3, Math.min(100, Math.round(((mins - openMins) / totalSession) * 100)));
+        gMktToastText = `🟢 ${fullTitle} • ปิดใน ${h} ชม. ${m} นาที (${closeBkk.timeStr} น. / ${etNowStr})`;
       } else {
-        const target = new Date(ny);
-        if (isWeekday && mins < openMins) target.setHours(9, 30, 0, 0);
-        else {
-          const add = day === 5 ? 3 : (day === 6 ? 2 : 1);
-          target.setDate(target.getDate() + add);
-          target.setHours(9, 30, 0, 0);
+        // หาเวลาเปิดตลาดถัดไป โดยข้ามวันหยุดสุดสัปดาห์และวันหยุด NYSE
+        let targetMs = 0;
+        for (let offset = 0; offset < 14; offset++) {
+          const candDate = new Date(Date.UTC(ny.year, ny.month - 1, ny.day + offset));
+          const cy = candDate.getUTCFullYear();
+          const cm = candDate.getUTCMonth() + 1;
+          const cd = candDate.getUTCDate();
+          const cw = candDate.getUTCDay();
+          const isCandOpenDay = cw >= 1 && cw <= 5 && !isNyseHolidayClient_(cy, cm, cd) && !(offset === 0 && isHolidayToday);
+          if (!isCandOpenDay) continue;
+          if (offset === 0 && mins >= openMins) continue;
+          targetMs = nyWallToUtcMs_(cy, cm, cd, 9, 30);
+          break;
         }
-        const totalM = Math.max(0, Math.floor((target - ny) / 60000));
-        const d = Math.floor(totalM / 1440), h = Math.floor((totalM % 1440) / 60), m = totalM % 60;
-        badge.textContent = d > 0 ? `เปิดใน ${d}ว. ${h}ช.` : `เปิดใน ${h}ช. ${m}น.`;
-        badge.className = 'pill warn';
+        const totalM = targetMs > 0 ? Math.max(0, Math.floor((targetMs - now.getTime()) / 60000)) : 0;
+        h = Math.floor(totalM / 60);
+        m = totalM % 60;
+        const openBkk = targetMs > 0 ? formatBkkClock_(targetMs) : null;
+        const openWhen = openBkk
+          ? (openBkk.dateKey === bkkNow.dateKey ? `เปิดวันนี้ ${openBkk.timeStr} น.` : `เปิด ${openBkk.thaiDay} ${openBkk.timeStr} น.`)
+          : `เวลา ${etNowStr}`;
+
+        if (isHolidayToday) {
+          stateCls = 'is-holiday';
+          badgeCls = 'pill holiday';
+          shortLabel = 'วันหยุด';
+          fullTitle = 'ปิดวันหยุด NYSE';
+          iconKey = 'holiday';
+          pct = Math.max(6, Math.min(96, Math.round(100 - (totalM / 4320) * 100)));
+        } else if (isWeekend) {
+          stateCls = 'is-closed';
+          badgeCls = 'pill warn';
+          shortLabel = 'สุดสัปดาห์';
+          fullTitle = 'ปิดสุดสัปดาห์';
+          iconKey = 'closed';
+          pct = Math.max(6, Math.min(96, Math.round(100 - (totalM / 3900) * 100)));
+        } else if (isPre) {
+          stateCls = 'is-pre';
+          badgeCls = 'pill pre';
+          shortLabel = 'ก่อนเปิด';
+          fullTitle = 'ก่อนเปิดตลาด (Pre)';
+          iconKey = 'pre';
+          pct = Math.max(6, Math.min(98, Math.round(((mins - 240) / (openMins - 240)) * 100)));
+        } else if (isAfter) {
+          stateCls = 'is-closed';
+          badgeCls = 'pill warn';
+          shortLabel = 'หลังปิด';
+          fullTitle = 'หลังปิดตลาด (After)';
+          iconKey = 'closed';
+          pct = Math.max(6, Math.min(96, Math.round(100 - (totalM / 1050) * 100)));
+        } else {
+          stateCls = 'is-closed';
+          badgeCls = 'pill warn';
+          shortLabel = 'ปิดอยู่';
+          fullTitle = 'ตลาดปิดทำการ';
+          iconKey = 'closed';
+          pct = Math.max(6, Math.min(96, Math.round(100 - (totalM / 1050) * 100)));
+        }
+
+        subLine = `${openWhen} • ${etNowStr}`;
+        timerLbl = 'เปิดใน';
+        gMktToastText = `🕒 ${fullTitle} • ${openWhen} (อีก ${h} ชม. ${m} นาที)`;
       }
+
+      badge.className = badgeCls;
+      badge.title = gMktToastText;
+      if (badgeTxt) badgeTxt.textContent = shortLabel;
+      else badge.textContent = `● ${shortLabel}`;
+
+      if (strip) strip.className = `mkt-strip ${stateCls}`;
+      if (orbEl) orbEl.innerHTML = ICONS[iconKey] || ICONS.closed;
+      if (titleEl) titleEl.textContent = fullTitle;
+      if (subEl) subEl.textContent = subLine;
+      if (lblEl) lblEl.textContent = timerLbl;
+      if (hrsEl) hrsEl.textContent = String(h);
+      if (minsEl) minsEl.textContent = pad2(m);
+      if (progEl) progEl.style.width = `${pct}%`;
     } catch (e) {}
   }
 
@@ -2501,7 +2955,7 @@
     updateMarketCountdown();
     syncDcaFloatAndBadges();
     loadDashboard(false);
-    setInterval(updateMarketCountdown, 30000);
+    setInterval(updateMarketCountdown, 10000);
     setInterval(() => {
       const b = document.getElementById('mktBadge');
       if (!document.hidden && b && b.classList.contains('open')) loadDashboard(false, true);
